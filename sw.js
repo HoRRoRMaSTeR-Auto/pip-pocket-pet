@@ -1,6 +1,6 @@
-// Offline-Cache für Pip V3. Beim nächsten Update den Namen hochzählen (v4, v5 ...).
-const CACHE_NAME = 'pip-pocket-home-v3';
-const FILES = ['./', './index.html', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
+// Offline-Cache für Pip V3. Beim nächsten Update den Namen hochzählen (v5, v6 ...).
+const CACHE_NAME = 'pip-pocket-home-v4';
+const FILES = ['./', './index.html', './species.js', './manifest.json', './icon.svg', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
   event.waitUntil(

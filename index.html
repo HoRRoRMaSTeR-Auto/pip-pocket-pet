@@ -111,6 +111,11 @@ textarea{max-width:none;font-size:12px}
 .personality-picks{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
 .personality-picks button{background:#fff;border:2px solid #dce9dd;border-radius:12px;padding:9px 12px;font-size:14px;font-weight:700}
 .personality-picks button.selected{background:#dff2e6;border-color:#77b38e}
+.species-picks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.species-picks .sp{background:#fff;border:2px solid #dce9dd;border-radius:14px;padding:4px 2px 6px;font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center}
+.species-picks .sp svg{width:100%;height:64px}
+.species-picks .sp.selected{background:#dff2e6;border-color:#77b38e}
+.settingsline select{padding:10px;border:1px solid var(--line);border-radius:12px;font:inherit;max-width:170px;width:100%;background:#fff}
 .bigbtn{padding:13px 22px;border-radius:14px;background:#ccebd8;font-weight:800;margin:12px 6px 0;font-size:16px}
 .ov-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .closebtn{background:#e6eee6;border-radius:12px;padding:8px 14px;font-weight:800}
@@ -190,6 +195,7 @@ textarea{max-width:none;font-size:12px}
  <div id="teamPanel" class="panel"><div id="teamBody"></div></div>
  <div id="settingsPanel" class="panel">
   <div class="settingsline"><label for="rename">Name des Haustiers</label><input id="rename" maxlength="16" placeholder="Pip"></div>
+  <div class="settingsline"><label for="speciesSel">Tierart</label><select id="speciesSel"></select></div>
   <div class="settingsline"><label for="rn0">Name Kind 1</label><input id="rn0" maxlength="14"></div>
   <div class="settingsline"><label for="rn1">Name Kind 2</label><input id="rn1" maxlength="14"></div>
   <div class="settingsline"><label>Alter</label><span id="ageLabel">neu</span></div>
@@ -200,7 +206,7 @@ textarea{max-width:none;font-size:12px}
   <button class="smallbtn" id="backupMake">Code erstellen</button><button class="smallbtn" id="backupLoad">Code einspielen</button>
   <h4 style="margin-top:14px">Neu anfangen</h4>
   <button class="smallbtn reset" id="reset">Pet zurücksetzen</button>
-  <p class="notice">Löscht den Spielstand in diesem Browser. Version 3.</p>
+  <p class="notice">Löscht den Spielstand in diesem Browser. Version 3.1.</p>
  </div>
 </section>
 <div class="footnote" style="text-align:center">Mit Liebe gemacht und ganz ohne Cloud 🏡</div>
@@ -209,7 +215,8 @@ textarea{max-width:none;font-size:12px}
 <div id="hatch" class="hatch"><div class="hatch-inner">
  <svg viewBox="0 0 120 140" width="110" height="128" class="egg-svg"><g class="egg"><path d="M60 8C28 8 14 62 14 88c0 28 20 46 46 46s46-18 46-46C106 62 92 8 60 8Z" fill="#fff4d6" stroke="#c9b77a" stroke-width="4"/><circle cx="42" cy="70" r="8" fill="#f5c86a"/><circle cx="78" cy="88" r="10" fill="#b8e8d4"/><circle cx="56" cy="108" r="6" fill="#f8d8df"/></g></svg>
  <h2>Ein kleiner Freund wartet!</h2>
- <p class="notice">Wähle, was für ein Freund schlüpfen soll.</p>
+ <p class="notice">Wähle die Art und die Persönlichkeit.</p>
+ <div class="species-picks" id="speciesPicks"></div>
  <div class="personality-picks" id="personalityPicks"></div>
  <div id="personalityDesc" class="personality-note"></div>
  <div style="text-align:left;margin-top:12px"><label for="hName">Name des Freundes</label><input id="hName" maxlength="16" placeholder="Pip"><label for="hK0">Kind 1</label><input id="hK0" maxlength="14"><label for="hK1">Kind 2</label><input id="hK1" maxlength="14"></div>
@@ -219,6 +226,7 @@ textarea{max-width:none;font-size:12px}
 <div id="overlay" class="overlay"><div class="ov-inner"><div class="ov-head"><span class="notice" id="ovWho"></span><button class="closebtn" id="ovClose">✕ Schließen</button></div><div id="ovBody"></div></div></div>
 <div id="toast" class="toast"></div>
 
+<script src="species.js"></script>
 <script>
 /* PIP V3 – Zustand, Regeln, Darstellung, Aktionen, Minispiele.
    SAVE_KEY bleibt absichtlich gleich, damit alte Spielstände (V1/V2) weiterlaufen. */
@@ -262,7 +270,7 @@ const PERSONALITIES={
 const defaults=()=>({name:'Pip',hatched:false,createdAt:now(),lastAt:now(),stats:{hunger:78,happiness:78,energy:80,clean:85},sleeping:false,stage:0,exp:0,
  diary:[{at:now(),text:'Ein Ei ist aufgetaucht. Wer schlüpft wohl daraus?'}],owned:[],room:[],stars:0,teamGifts:0,
  players:[{name:'Kind 1',actions:0,stars:0,games:0},{name:'Kind 2',actions:0,stars:0,games:0}],
- day:{key:'',did:[false,false],bonus:false},lastGiftDay:'',lastInteraction:now(),message:'',messageAt:0,personality:'curious',v2:{version:2},v3:{version:3}});
+ day:{key:'',did:[false,false],bonus:false},lastGiftDay:'',lastInteraction:now(),message:'',messageAt:0,personality:'curious',species:'pip',v2:{version:2},v3:{version:3}});
 
 function load(){
  let s=null;try{s=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){}
@@ -275,12 +283,13 @@ function load(){
  if(!Array.isArray(s.owned)){st.owned=[];(s.finds||[]).forEach(f=>{const id=OLD_FINDS[f];if(id&&st.owned.indexOf(id)<0)st.owned.push(id)})}
  st.room=(Array.isArray(s.room)?s.room:(Array.isArray(s.owned)?[]:st.owned)).filter(id=>ITEMS[id]&&st.owned.indexOf(id)>=0).slice(0,SLOTS.length);
  if(!PERSONALITIES[st.personality])st.personality='curious';
+ if(!SPECIES[st.species])st.species='pip';
  if(typeof st.lastGiftDay!=='string')st.lastGiftDay='';
  st.v2=Object.assign({version:2},s.v2||{});
  st.v3=Object.assign({},s.v3||{},{version:3});
  return st;
 }
-let state=load(),currentCare=0,chosenPersonality=state.personality||'curious';
+let state=load(),currentCare=0,chosenPersonality=state.personality||'curious',chosenSpecies=state.species||'pip';
 
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(state))}catch(e){}}
 function log(text){state.diary.unshift({at:now(),text});state.diary=state.diary.slice(0,60)}
@@ -314,34 +323,46 @@ function idleSpeech(){
  return base[m]||'Hallo, Freunde!';
 }
 
-/* Pips Grafik: wächst mit der Stufe (0 Baby … 3 Weiser Freund) */
-function creatureSVG(){
- const p=personality(),m=mood().k,sl=state.sleeping,st=Math.min(3,state.stage||0),sc=[0.72,0.84,0.94,1][st];
+/* Pips Grafik: Tierart (species.js) + Wachstumsstufe + Stimmung. Das Objekt o dient nur für Vorschauen in der Auswahl. */
+function creatureSVG(o){
+ o=o||{};
+ const sp=SPECIES[o.species||state.species]||SPECIES.pip;
+ const pers=PERSONALITIES[o.pers||state.personality]||PERSONALITIES.curious;
+ const m=o.m||mood().k,sl=o.sl!==undefined?o.sl:state.sleeping,st=o.stage!==undefined?o.stage:Math.min(3,state.stage||0),sc=[0.72,0.84,0.94,1][st];
+ const dirty=o.dirty!==undefined?o.dirty:state.stats.clean<35;
+ const pal=sp.pal||{c:pers.color,belly:pers.belly,accent:pers.accent,line:'#527e69'};
+ const d=sp.draw(st,pal,o.uid||''),f=d.face||{dx:0,dy:0,s:1},ey=sp.eye||{fill:'#34483d',hi:'#fff',line:'#34483d'},ink='#34483d';
  let eyes;
- if(sl)eyes='<path d="M78 84q10 8 20 0M124 84q10 8 20 0" stroke="#34483d" stroke-width="4" fill="none" stroke-linecap="round"/>';
- else if(m==='joy')eyes='<path d="M78 88q10-13 20 0M124 88q10-13 20 0" stroke="#34483d" stroke-width="4" fill="none" stroke-linecap="round"/>';
- else eyes='<g class="eyes"><circle cx="88" cy="83" r="7" fill="#34483d"/><circle cx="134" cy="83" r="7" fill="#34483d"/><circle cx="90" cy="80" r="2.2" fill="#fff"/><circle cx="136" cy="80" r="2.2" fill="#fff"/></g>';
+ if(sl)eyes=`<path d="M78 84q10 8 20 0M124 84q10 8 20 0" stroke="${ey.line}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ else if(m==='joy')eyes=`<path d="M78 88q10-13 20 0M124 88q10-13 20 0" stroke="${ey.line}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ else eyes=`<g class="eyes"><circle cx="88" cy="83" r="7" fill="${ey.fill}"/><circle cx="134" cy="83" r="7" fill="${ey.fill}"/><circle cx="90" cy="80" r="2.2" fill="${ey.hi}"/><circle cx="136" cy="80" r="2.2" fill="${ey.hi}"/></g>`;
  let mouth='M100 106q12 17 24 0';
  if(sl)mouth='M102 110q10 5 20 0';
  else if(m==='hungry'||m==='cuddle'||m==='tired')mouth='M103 114q9-9 18 0';
  else if(m==='joy')mouth='M97 104q15 23 30 0';
- let behind='',front='';
- if(st>=2)behind+=`<path d="M170 122Q208 116 204 82Q198 108 166 108Z" fill="${p.accent}" stroke="#527e69" stroke-width="3" stroke-linejoin="round"/>`;
- if(st===0)front+=`<path d="M108 52Q94 40 99 26Q112 30 111 52Z" fill="${p.accent}"/><path d="M113 52Q116 34 130 32Q130 48 113 52Z" fill="${p.accent}" opacity=".85"/>`;
- else front+=`<path d="M61 72Q50 47 66 43Q78 41 83 64M147 63Q157 39 168 48Q175 59 161 77" fill="${p.accent}" opacity=".7"/>`;
- if(st===3)front+=`<path d="M94 54L99 33L110 46L121 33L126 54Z" fill="#f8d56b" stroke="#c9a23c" stroke-width="3" stroke-linejoin="round"/><circle cx="110" cy="40" r="3" fill="#f59c9c"/>`;
- if(st>=2)front+='<path d="M72 74q8-6 18-2M132 72q10-4 18 2" stroke="#34483d" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>';
- const dirt=state.stats.clean<35?'<circle cx="72" cy="128" r="4" fill="#9b8466" opacity=".55"/><circle cx="148" cy="124" r="5" fill="#9b8466" opacity=".55"/><circle cx="118" cy="140" r="3.5" fill="#9b8466" opacity=".55"/>':'';
- const zzz=sl?'<text x="162" y="52" font-size="22" font-weight="800" fill="#6a8c7a">z</text><text x="176" y="36" font-size="16" font-weight="800" fill="#6a8c7a">z</text>':'';
- return `<svg viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg"><g transform="translate(110 153) scale(${sc}) translate(-110 -153)"><ellipse cx="110" cy="157" rx="64" ry="12" fill="#789e85" opacity=".16"/>${behind}<path d="M48 70Q35 30 65 28Q86 26 91 54Q111 44 132 54Q145 24 164 33Q183 42 169 77Q188 96 177 128Q163 154 138 153L82 153Q53 151 42 127Q34 104 48 70" fill="${p.color}" stroke="#527e69" stroke-width="3" stroke-linejoin="round"/><path d="M79 119Q83 101 109 101Q137 101 144 119Q145 140 111 145Q82 143 79 119" fill="${p.belly}"/>${front}<circle cx="70" cy="103" r="10" fill="#e99b9e" opacity=".55"/><circle cx="151" cy="103" r="10" fill="#e99b9e" opacity=".55"/>${eyes}<path d="${mouth}" stroke="#34483d" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M92 62Q108 50 126 62" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".35" fill="none"/>${dirt}${zzz}</g></svg>`;
+ const crown=st===3?`<g transform="translate(${(d.crown||[0,0])[0]} ${(d.crown||[0,0])[1]})"><path d="M94 54L99 33L110 46L121 33L126 54Z" fill="#f8d56b" stroke="#c9a23c" stroke-width="3" stroke-linejoin="round"/><circle cx="110" cy="40" r="3" fill="#f59c9c"/></g>`:'';
+ const brows=st>=2?`<path d="M72 74q8-6 18-2M132 72q10-4 18 2" stroke="${ey.line}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>`:'';
+ const face=`<g transform="translate(${f.dx} ${f.dy}) translate(110 95) scale(${f.s}) translate(-110 -95)">${brows}<circle cx="70" cy="103" r="10" fill="#e99b9e" opacity=".55"/><circle cx="151" cy="103" r="10" fill="#e99b9e" opacity=".55"/>${eyes}<path d="${mouth}" stroke="${ink}" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M92 62Q108 50 126 62" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".35" fill="none"/></g>`;
+ const dirt=dirty?'<circle cx="72" cy="128" r="4" fill="#9b8466" opacity=".55"/><circle cx="148" cy="124" r="5" fill="#9b8466" opacity=".55"/><circle cx="118" cy="140" r="3.5" fill="#9b8466" opacity=".55"/>':'';
+ const zzz=sl?'<text x="176" y="50" font-size="22" font-weight="800" fill="#6a8c7a">z</text><text x="192" y="32" font-size="16" font-weight="800" fill="#6a8c7a">z</text>':'';
+ return `<svg viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg"><g transform="translate(110 153) scale(${sc}) translate(-110 -153)"><ellipse cx="110" cy="157" rx="64" ry="12" fill="#789e85" opacity=".16"/>${d.behind||''}${d.body}${d.marks||''}${d.front||''}${crown}${face}${dirt}${zzz}</g></svg>`;
 }
 function eggSVG(){return '<svg viewBox="0 0 120 140"><g class="egg"><path d="M60 8C28 8 14 62 14 88c0 28 20 46 46 46s46-18 46-46C106 62 92 8 60 8Z" fill="#fff4d6" stroke="#c9b77a" stroke-width="4"/><circle cx="42" cy="70" r="8" fill="#f5c86a"/><circle cx="78" cy="88" r="10" fill="#b8e8d4"/></g></svg>'}
 
+function buildSpeciesPicker(){
+ const host=$('speciesPicks');host.innerHTML='';
+ SPECIES_ORDER.forEach(key=>{
+  const b=document.createElement('button');b.type='button';b.className='sp'+(chosenSpecies===key?' selected':'');
+  b.innerHTML=creatureSVG({species:key,stage:1,m:'happy',sl:false,dirty:false,uid:'p'+key,pers:chosenPersonality})+'<span>'+SPECIES[key].name+'</span>';
+  b.addEventListener('click',()=>{chosenSpecies=key;buildSpeciesPicker()});host.appendChild(b);
+ });
+}
 function buildPicker(){
  const host=$('personalityPicks');host.innerHTML='';
  Object.keys(PERSONALITIES).forEach(key=>{const p=PERSONALITIES[key],b=document.createElement('button');b.type='button';b.textContent=p.icon+' '+p.label;b.className=chosenPersonality===key?'selected':'';b.addEventListener('click',()=>{chosenPersonality=key;buildPicker()});host.appendChild(b)});
  const sel=PERSONALITIES[chosenPersonality]||PERSONALITIES.curious;
  $('personalityDesc').textContent=sel.label+': mag '+sel.likes.join(', ')+'; nicht so gern '+sel.dislikes.join(', ')+'.';
+ buildSpeciesPicker();
 }
 function initHatchForm(){$('hName').value=state.name==='Pip'?'':state.name;$('hK0').value=state.players[0].name;$('hK1').value=state.players[1].name;buildPicker()}
 
@@ -369,7 +390,7 @@ function render(){
  $('growLabel').textContent='✨ '+stageName();
  $('diary').innerHTML=state.diary.map(e=>`<p>${esc(e.text)} <span class="notice">· ${new Date(e.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></p>`).join('');
  renderRoom();renderTeam();
- setVal('rename',state.name);setVal('rn0',state.players[0].name);setVal('rn1',state.players[1].name);
+ setVal('rename',state.name);setVal('speciesSel',state.species);setVal('rn0',state.players[0].name);setVal('rn1',state.players[1].name);
  $('ageLabel').textContent=ageDays()+(ageDays()===1?' Tag':' Tage');$('stageLabel').textContent=stageName();
  save();
 }
@@ -600,11 +621,16 @@ $('shop').addEventListener('click',e=>{
  state.stars-=it.price;addItem(id);log(kid()+' hat '+it.e+' '+it.n+' gekauft.');toast('Gekauft: '+it.e+' '+it.n);render();
 });
 $('hatchBtn').addEventListener('click',()=>{
- state.hatched=true;state.personality=chosenPersonality;state.createdAt=now();state.lastAt=now();state.exp+=3;
+ state.hatched=true;state.personality=chosenPersonality;state.species=chosenSpecies;state.createdAt=now();state.lastAt=now();state.exp+=3;
  const n=$('hName').value.trim().slice(0,16);if(n)state.name=n;
  [0,1].forEach(i=>{const v=$('hK'+i).value.trim().slice(0,14);if(v)state.players[i].name=v});
- log(`${state.name} ist geschlüpft: Persönlichkeit ${personality().label}!`);
+ log(`${state.name} ist geschlüpft: ${SPECIES[state.species].name}, Persönlichkeit ${personality().label}!`);
  setMsg(phrase('hello'));render();
+});
+SPECIES_ORDER.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=SPECIES[k].name;$('speciesSel').appendChild(o)});
+$('speciesSel').addEventListener('change',()=>{
+ const k=$('speciesSel').value;if(!SPECIES[k]||k===state.species)return;
+ state.species=k;log(`${state.name} hat sich in ein Wesen verwandelt: ${SPECIES[k].name}!`);setMsg('Ooh, ich bin jetzt ein '+SPECIES[k].name+'!');render();
 });
 $('rename').addEventListener('change',()=>{const n=$('rename').value.trim().slice(0,16);if(n){state.name=n;log('Das Haustier heißt jetzt '+n+'.');render()}});
 [0,1].forEach(i=>$('rn'+i).addEventListener('change',()=>{const n=$('rn'+i).value.trim().slice(0,14);if(n){state.players[i].name=n;render()}}));
@@ -624,7 +650,7 @@ $('backupLoad').addEventListener('click',()=>{
 });
 $('reset').addEventListener('click',()=>{
  if(confirm('Neu anfangen? Das löscht den gespeicherten Spielstand in diesem Browser.')){
-  localStorage.removeItem(SAVE_KEY);state=defaults();currentCare=0;chosenPersonality='curious';initHatchForm();render();toast('Ein neues Ei ist aufgetaucht.');
+  localStorage.removeItem(SAVE_KEY);state=defaults();currentCare=0;chosenPersonality='curious';chosenSpecies='pip';initHatchForm();render();toast('Ein neues Ei ist aufgetaucht.');
  }
 });
 
