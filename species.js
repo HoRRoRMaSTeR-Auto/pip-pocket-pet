@@ -11,7 +11,8 @@
         front  : Dinge über dem Muster (Hörner, Füße, Schal)
         face   : { dx, dy, s } verschiebt und skaliert das Gesicht (Standard 0, 0, 1)
         crown  : [dx, dy] Position der Krone auf Stufe 3
-   3. Optional eye: { fill, hi, line } für Augenfarben auf dunklem Untergrund.
+   3. moves: { walk: 'hop' | 'waddle', fav: Lieblingsbewegung } – siehe ANIM_MS in index.html (z. B. puff, sway, tilt, pounce, munch, stretch).
+   4. Optional eye: { fill, hi, line } für Augenfarben auf dunklem Untergrund.
    Zeichenfläche: viewBox 0 0 220 180, Boden bei y = 153, Gesicht mittig bei x = 110. */
 
 const BLOB = 'M48 70Q35 30 65 28Q86 26 91 54Q111 44 132 54Q145 24 164 33Q183 42 169 77Q188 96 177 128Q163 154 138 153L82 153Q53 151 42 127Q34 104 48 70';
@@ -25,6 +26,7 @@ const SPECIES = {
   /* Fellknäuel: das Original, Farben kommen von der Persönlichkeit */
   pip: {
     name: 'Fellknäuel',
+    moves: {walk:'hop',fav:'tilt'},
     pal: null,
     draw(st, pal) {
       const A = pal.accent;
@@ -44,6 +46,7 @@ const SPECIES = {
   /* Drache: Hörner ab Stufe 1, Schwanz ab Stufe 1, Flügel ab Stufe 2 */
   dragon: {
     name: 'Drache',
+    moves: {walk:'hop',fav:'puff'},
     pal: { c: '#8fd19e', belly: '#f6e6a8', accent: '#f2a65a', line: '#3f7a5a' },
     draw(st, pal) {
       const L = pal.line, A = pal.accent;
@@ -68,6 +71,7 @@ const SPECIES = {
   /* Zebra: Mähne ab Stufe 1, Schwanz ab Stufe 1 */
   zebra: {
     name: 'Zebra',
+    moves: {walk:'hop',fav:'stretch'},
     pal: { c: '#ffffff', belly: '#f2f2f2', accent: '#2e3a40', line: '#2e3a40' },
     draw(st, pal, uid) {
       const L = pal.line, id = 'bc' + uid;
@@ -90,6 +94,7 @@ const SPECIES = {
   /* Giraffe: der Hals wächst mit jeder Stufe */
   giraffe: {
     name: 'Giraffe',
+    moves: {walk:'hop',fav:'sway'},
     pal: { c: '#f6d27a', belly: '#fff0c4', accent: '#b9783a', line: '#8a6a3a' },
     draw(st, pal) {
       const L = pal.line, A = pal.accent;
@@ -117,6 +122,7 @@ const SPECIES = {
   /* Fuchs: Schwanz wird buschiger */
   fox: {
     name: 'Fuchs',
+    moves: {walk:'hop',fav:'pounce'},
     pal: { c: '#f0904a', belly: '#fff3e3', accent: '#5b3a2e', line: '#8a4a22' },
     draw(st, pal, uid) {
       const L = pal.line, id = 'bc' + uid, ts = [0.6, 0.78, 0.92, 1][st];
@@ -136,6 +142,7 @@ const SPECIES = {
   /* Pinguin: Flossen wachsen, ab Stufe 2 mit Schal */
   penguin: {
     name: 'Pinguin',
+    moves: {walk:'waddle',fav:'tilt'},
     pal: { c: '#46586b', belly: '#ffffff', accent: '#f5a742', line: '#2a3744' },
     draw(st, pal) {
       const L = pal.line, fl = [18, 24, 30, 32][st];
@@ -155,6 +162,7 @@ const SPECIES = {
   /* Eule: Federohren ab Stufe 1, Flügel wachsen */
   owl: {
     name: 'Eule',
+    moves: {walk:'waddle',fav:'tilt'},
     pal: { c: '#b98a5e', belly: '#f3e2c4', accent: '#8a5e3a', line: '#5b3d27' },
     draw(st, pal) {
       const L = pal.line, A = pal.accent, wl = [20, 26, 30, 34][st];
@@ -176,6 +184,7 @@ const SPECIES = {
   /* Panda: Bambus ab Stufe 2 */
   panda: {
     name: 'Panda',
+    moves: {walk:'waddle',fav:'munch'},
     pal: { c: '#ffffff', belly: '#f3f3f3', accent: '#2f3a3a', line: '#2f3a3a' },
     eye: { fill: '#ffffff', hi: '#2f3a3a', line: '#ffffff' },
     draw(st, pal) {

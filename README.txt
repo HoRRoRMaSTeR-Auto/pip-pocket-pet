@@ -1,6 +1,15 @@
-PIP POCKET PET V3.1 – KOSTENLOS, OFFLINE, ERWEITERBAR
+PIP POCKET PET V3.2 – KOSTENLOS, OFFLINE, ERWEITERBAR
 
-WAS IST NEU IN V3.1
+WAS IST NEU IN V3.2
+- Niedliche Bewegungen: Pip atmet, blinzelt, schaut sich um, hüpft, dreht sich, streckt sich, gähnt (nachts), wackelt mit Ohren und Schwanz und läuft von selbst durchs Zimmer (Hüpfen oder Watscheln, je nach Tier). Jede Art hat eine Lieblingsbewegung: Drache pustet Feuer, Giraffe wiegt den Hals, Fuchs springt, Panda kaut, Eule und Pinguin legen den Kopf schief.
+- Jede Aktion hat ihre Animation mit Teilchen: Füttern (Apfel, Kauen), Toben (Sprung oder Drehung mit Ball), Streicheln und Umarmen (Herzen), Waschen (Seifenblasen), Geschenk (Tusch). Mag Pip eine Aktion nicht, schüttelt er den Kopf.
+- Die Stimmung sieht man: hungrig (Bauch-Wackeln), müde (hängt durch), glücklich (hüpft, Ohren wackeln), traurig (zittert), schlafend (atmet langsam, Z-Zeichen).
+- Beim Wachsen, Schlüpfen und Tierwechsel gibt es eine kleine Show. Nach einem Spiel jubelt Pip.
+- Wer in den Systemeinstellungen "Bewegung reduzieren" aktiviert hat, bekommt keine Animationen.
+- Spiele mit drei Schwierigkeitsstufen (Leicht bis 3 Sterne, Mittel bis 5, Schwer bis 8) und Rekorden:
+  Memory: bis 10 Paare und Zeitlimit. Käferfang: Schmetterlinge zählen dreifach, Bienen kosten Leben, Combo bis x3, flitzende Käfer. Rechen-Snack: Zeit pro Aufgabe, große Zahlen, Doppelschritte wie 4 x 6 + 7 und Klammern. Neu: Farbenecho (Folge von Tieren merken und nachspielen, auf Schwer ab Runde 8 rückwärts).
+
+WAS KAM IN V3.1 DAZU
 - Acht Tierarten zur Auswahl beim Schlüpfen: Fellknäuel, Drache, Zebra, Giraffe, Fuchs, Pinguin, Eule und Panda. Alle wachsen sichtbar mit (Drache bekommt Flügel, die Giraffe einen längeren Hals, der Pinguin einen Schal ...). Die Art kann man jederzeit im Tab Setup wechseln.
 
 WAS KAM IN V3 DAZU
@@ -16,7 +25,7 @@ WAS KAM IN V3 DAZU
 
 DATEIEN
 - index.html: Oberfläche, Spielregeln, Minispiele.
-- species.js: Zeichnungen aller Tierarten (hier neue Arten ergänzen).
+- species.js: Zeichnungen aller Tierarten (hier neue Arten ergänzen, mit Bewegungsstil).
 - manifest.json: Installationsdaten (App-Name, Icons).
 - sw.js: Offline-Cache (Cache-Name v3).
 - icon.svg, icon-192.png, icon-512.png: App-Symbol. Die PNGs braucht Chrome für die Installation.
@@ -45,7 +54,9 @@ SO ERWEITERT MAN PIP
 - Neue Persönlichkeit: PERSONALITIES in index.html um einen Eintrag ergänzen (Farben, Vorlieben, Sätze).
 - Neue Aktion: In "const actions" eine Funktion hinzufügen, in LABEL den deutschen Namen eintragen und in der Oberfläche einen Button mit data-action="name" einfügen.
 - Neuer Gegenstand: In ITEMS einen Eintrag hinzufügen. Mit find:1 wird er gefunden, mit price:N kann man ihn im Laden kaufen.
-- Neues Minispiel: Eine Funktion nach dem Muster von memory(), bugs() oder math() schreiben, in startGame() eintragen, in gameMenu() einen Button ergänzen und am Ende finishGame(key, sterne, text) aufrufen.
+- Neues Minispiel: Eine Funktion nach dem Muster von memory(level), bugs(level), math(level) oder echo(level) schreiben, in startGame() eintragen, in GAMES und LEVEL_TEXT beschreiben und am Ende finishGame(key, level, leistung, text) aufrufen. Leistung ist eine Zahl von 0 bis 1, die Sterne ergeben sich aus der Stufe.
+- Schwierigkeit anpassen: Die Zahlen stehen am Anfang jeder Spielfunktion (zum Beispiel C in bugs(), P und limit in memory()). Die Sterne pro Stufe stehen in LEVELS.
+- Neue Bewegung: In index.html im CSS eine Klasse .a-name mit @keyframes anlegen, die Dauer in ANIM_MS eintragen und mit playAnim('name') abspielen. Die Lieblingsbewegung einer Art steht in species.js bei moves.
 - Wachstum: STAGE_AT (Erfahrungspunkte pro Stufe) und STAGE_NAMES. Die Grafik pro Stufe steht in der draw-Funktion jeder Art in species.js.
 - Speicherstand: defaults() und load(). Neue Felder dort mit Standardwerten ergänzen. SAVE_KEY nie ändern, sonst gehen alte Stände verloren.
 
