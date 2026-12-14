@@ -1,52 +1,48 @@
-PIP POCKET PET V2 — FREE, OFFLINE, EXTENDABLE
+PIP POCKET PET V3 – KOSTENLOS, OFFLINE, ERWEITERBAR
 
-WHAT'S NEW
-- Custom creature artwork drawn with SVG in the page (no image downloads).
-- Three personalities chosen at hatch: Sunny, Curious, Cozy. They have different colors, likes/dislikes and reactions.
-- Animated bobbing creature; expressions change for sleep and emotional states.
-- Tap the creature for an affectionate boop.
-- New Hug button.
-- Favorite actions give an extra happiness boost; disliked activities produce gentle, non-shaming responses.
-- Legacy save key pip-pocket-pet-v1 is retained. Existing V1 saves are read automatically on the same browser/site origin. Old saves default to Curious.
-- No external libraries, ads, tracking, accounts, or online requests. Offline cache is versioned.
+WAS IST NEU IN V3
+- Alles auf Deutsch, für Kinder von etwa 7 bis 10 Jahren.
+- Pflege pro Kind: Jeder Sohn hat einen Namen und zählt seine Aktionen, Spiele und Sterne. Wer gerade dran ist, wählt man oben aus.
+- Teamwork statt Wettbewerb: Wenn beide Kinder am selben Tag helfen, gibt es 5 Sterne Bonus. Alle 25 gemeinsamen Aktionen schenkt Pip etwas.
+- Drei Minispiele: Memory, Käferfang (Marienkäfer fangen, Bienen meiden) und Rechen-Snack (Plus, Minus, Mal, Geteilt). Sie kosten etwas Energie und bringen Sterne.
+- Vier Wachstumsstufen mit eigener Grafik: Baby (Keimling), Kleiner Freund (Ohren), Abenteurer (Schwanz), Weiser Freund (Krone).
+- Zimmer: Gefundene und gekaufte Sachen können ins Zimmer gestellt werden (6 Plätze). Im Laden kauft man Dinge mit Sternen.
+- Tag und Nacht: Hintergrund, Sonne und Mond folgen der Uhrzeit des Handys.
+- Sicherungscode: Im Tab Setup kann man den Spielstand als Text sichern und wieder einspielen.
+- Emojis sind absichtlich alt (bis Unicode 8), damit sie auch auf einem älteren Handy sichtbar sind.
 
-FILES
-- index.html: app markup, CSS, SVG drawing, logic, state and action handlers.
-- manifest.json: app install metadata.
-- sw.js: offline service worker. Cache name bumped to v2; removes previous Pip cache during activation.
-- icon.svg: icon.
+DATEIEN
+- index.html: Oberfläche, Grafik, Spielregeln, Minispiele.
+- manifest.json: Installationsdaten (App-Name, Icons).
+- sw.js: Offline-Cache (Cache-Name v3).
+- icon.svg, icon-192.png, icon-512.png: App-Symbol. Die PNGs braucht Chrome für die Installation.
 
-PC TEST
-1. Download the ZIP and extract it.
-2. Open pip_v2/index.html in a browser to test the game.
-3. For service worker testing, open a terminal in the folder and run: python -m http.server 8000
-4. On the PC, open http://localhost:8000. (localhost is considered secure for service-worker development.)
+AUF DEM PC TESTEN
+1. Ordner entpacken.
+2. index.html im Browser öffnen: Das Spiel läuft.
+3. Für den Offline-Cache: Im Ordner "python -m http.server 8000" starten und http://localhost:8000 öffnen.
 
-INSTALL/UPDATE TO HONOR 6X (RECOMMENDED)
-PWA install and offline service workers generally need HTTPS (or localhost). GitHub Pages is free:
-1. Sign into GitHub and create a public repository, e.g. pip-pocket-pet.
-2. Upload index.html, manifest.json, sw.js, icon.svg to the repository root (not inside another folder).
-3. Open repository Settings > Pages.
-4. Under Build and deployment, choose Deploy from a branch; choose main and /(root), then Save.
-5. Wait until GitHub Pages says the site is published. Its URL is typically https://YOURUSERNAME.github.io/pip-pocket-pet/.
-6. On the Honor 6X, connect to Wi-Fi, open that URL in Chrome, and let it load fully.
-7. Chrome menu (three dots) > Install app or Add to Home screen (menu text may vary). Confirm.
-8. Open the installed icon once while online. Then test offline by enabling airplane mode and reopening Pip.
+AUF DAS HONOR 6X BRINGEN (GITHUB PAGES, KOSTENLOS)
+1. Alle Dateien (index.html, manifest.json, sw.js, icon.svg, icon-192.png, icon-512.png) in das bestehende Repository pip-pocket-pet hochladen und die alten ersetzen. Wichtig: direkt in den Hauptordner, nicht in einen Unterordner.
+2. Unter Settings > Pages muss weiterhin "Deploy from a branch", main, /(root) eingestellt sein.
+3. Eine Minute warten, bis die Seite veröffentlicht ist.
+4. Am Handy mit WLAN die Adresse in Chrome öffnen, komplett laden lassen, dann Menü (drei Punkte) > App installieren / Zum Startbildschirm.
+5. Das Symbol einmal online öffnen. Danach im Flugmodus testen.
+6. Update ankommen lassen: Pip einmal öffnen und schließen, beim zweiten Öffnen ist die neue Version da.
 
-UPDATING V1 WITHOUT LOSING THE SAVE
-- V2 intentionally reuses the exact V1 localStorage key.
-- Existing V1 data migrates automatically if both versions use the same browser profile and exact web origin/site. Old pets receive Curious personality.
-- For GitHub Pages, keep the same repository/site URL. Replace the four files with the V2 files and commit/upload them.
-- Open Pip online again and reload/close-reopen it. The V2 service worker has a new cache version and refreshes the app files.
-- Do not clear Chrome site data, change browser, change site URL, or use Reset if you want to keep the save.
-- If V1 was used as a file:// HTML or on a different URL/browser, its local save is isolated. Browser local storage cannot automatically move across origins. Keep the old browser/site intact until you decide whether to manually copy its save.
+SPIELSTAND BEHALTEN
+- V3 benutzt denselben Speicherschlüssel wie V1 und V2 (pip-pocket-pet-v1). Alte Spielstände werden automatisch übernommen.
+- Alte Funde (englische Texte) werden in die neuen Gegenstände umgewandelt. Alte Haustiere behalten ihre Persönlichkeit und Wachstumsstufe.
+- Dazu dieselbe Adresse und denselben Browser benutzen. Website-Daten in Chrome nicht löschen und nicht "Zurücksetzen" drücken.
+- Wenn doch gewechselt werden muss: Im alten Setup-Tab "Code erstellen", den Text kopieren und im neuen "Code einspielen". (Die Sicherungsfunktion gibt es erst ab V3. Ein V2-Spielstand lässt sich also nur durch Upload von V3 an derselben Adresse mitnehmen.)
 
-HOW TO EXTEND
-- Personality definitions: find PERSONALITIES in index.html. Add an entry for a new personality.
-- Action logic: find const actions. Add a function for a new action and a matching button with data-action="actionName".
-- SVG creature: find renderCreature(). It builds the SVG from personality colors and mood.
-- State/save: defaults() and load() keep saved fields. Add state properties in defaults and migration/load logic; keep SAVE_KEY unchanged for compatible updates.
-- Diary: log(text). Reactions: reaction(action). Mood: mood(). Rendering: render().
+SO ERWEITERT MAN PIP
+- Neue Persönlichkeit: PERSONALITIES in index.html um einen Eintrag ergänzen (Farben, Vorlieben, Sätze).
+- Neue Aktion: In "const actions" eine Funktion hinzufügen, in LABEL den deutschen Namen eintragen und in der Oberfläche einen Button mit data-action="name" einfügen.
+- Neuer Gegenstand: In ITEMS einen Eintrag hinzufügen. Mit find:1 wird er gefunden, mit price:N kann man ihn im Laden kaufen.
+- Neues Minispiel: Eine Funktion nach dem Muster von memory(), bugs() oder math() schreiben, in startGame() eintragen, in gameMenu() einen Button ergänzen und am Ende finishGame(key, sterne, text) aufrufen.
+- Wachstum: STAGE_AT (Erfahrungspunkte pro Stufe) und STAGE_NAMES. Die Grafik pro Stufe steht in creatureSVG().
+- Speicherstand: defaults() und load(). Neue Felder dort mit Standardwerten ergänzen. SAVE_KEY nie ändern, sonst gehen alte Stände verloren.
 
-SAVE DATA
-Pip saves locally in browser localStorage. It never uploads pet data. Clearing browser storage, switching origin/browser, or Reset deletes the local save. Keep the same published URL and browser to retain the save.
+DATENSCHUTZ
+Pip speichert nur lokal im Browser (localStorage) und lädt nie etwas hoch. Es gibt keine Werbung, kein Tracking, keine Konten. Wer Website-Daten löscht, Adresse oder Browser wechselt oder "Zurücksetzen" drückt, verliert den Spielstand.
