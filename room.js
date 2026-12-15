@@ -289,10 +289,27 @@ const FURN = {
   f_mobile: {
     name: 'Sterne-Mobile', cat: 'ceil', price: 8, layer: 'ceil', w: 76, h: 70,
     draw: () => ln('M0 0V14', LN, 2) + `<g class="sway">${ln('M-30 14H30', LN, 2.5) + ln('M-30 14V34M30 14V28M0 14V44', LN, 1.5) + star(-30, 42, 9, '#ffd966') + ci(30, 36, 8, '#b9a6e8') + star(0, 52, 8, '#ffb3c8')}</g>`
+  },
+  /* Trophäen: gibt es nur als Belohnung für Erfolge (siehe progress.js), nicht im Laden */
+  f_trophy: {
+    name: 'Goldpokal', cat: 'trophy', price: 0, trophy: true, layer: 'floor', row: 'front', w: 44, h: 62,
+    draw: () => rc(-14, -8, 28, 8, 2, '#b98a4a') + rc(-4, -22, 8, 14, 1, '#e8b84a') + pa('M-18 -58H18Q18 -30 0 -24Q-18 -30 -18 -58Z', '#ffd45a') + ln('M-18 -52Q-30 -52 -26 -40Q-24 -34 -16 -34M18 -52Q30 -52 26 -40Q24 -34 16 -34', '#e0a83a', 3) + star(0, -44, 7, '#fff3b8', 1.2) + ln('M-11 -54Q-12 -40 -4 -32', '#fff', 2)
+  },
+  f_rainbow: {
+    name: 'Regenbogen', cat: 'trophy', price: 0, trophy: true, layer: 'wall', w: 96, h: 56, y0: 70,
+    draw: () => ['#ff8f8f', '#ffc47a', '#ffe98a', '#9fe0a0', '#8fc8ff', '#c4a6ff'].map((c, i) => `<path d="M${-46 + i * 5} 26A${46 - i * 5} ${46 - i * 5} 0 0 1 ${46 - i * 5} 26" fill="none" stroke="${c}" stroke-width="5.2"/>`).join('') + gg('translate(-40 22)', cloudS('#fff', 1.5)).replace('<g', '<g') + gg('translate(40 22) scale(.9)', cloudS('#fff', 1.5))
+  },
+  f_goldstar: {
+    name: 'Goldener Stern', cat: 'trophy', price: 0, trophy: true, layer: 'wall', w: 56, h: 56, y0: 56,
+    draw: () => star(0, 0, 26, '#ffd45a', 3) + star(0, 0, 14, '#fff0a8', 0) + ln('M-14 -12L-6 -16', '#fff', 2)
+  },
+  f_crownrug: {
+    name: 'Königsteppich', cat: 'trophy', price: 0, trophy: true, layer: 'rug', w: 128, h: 32,
+    draw: () => pa('M-60 -14Q-60 -28 0 -28Q60 -28 60 -14Q60 0 0 0Q-60 0 -60 -14Z', '#d9534f') + pa('M-52 -14Q-52 -24 0 -24Q52 -24 52 -14Q52 -4 0 -4Q-52 -4 -52 -14Z', '#e8706b', 1.5) + pa('M-16 -9L-14 -19L-7 -13L0 -21L7 -13L14 -19L16 -9Z', '#ffd45a', 1.5)
   }
 };
 /* Rubriken im Editor: [Schlüssel, Name] */
-const EDCATS = { furn: [['bed', 'Betten'], ['sit', 'Sitzen'], ['store', 'Tische und Regale'], ['plant', 'Pflanzen und Aquarium'], ['toy', 'Spielzeug']], style: [['rug', 'Teppiche']], light: [['light', 'Lampen und Licht']], deco: [['win', 'Fenster'], ['wall', 'Bilder und Wand'], ['ceil', 'Decke']] };
+const EDCATS = { furn: [['bed', 'Betten'], ['sit', 'Sitzen'], ['store', 'Tische und Regale'], ['plant', 'Pflanzen und Aquarium'], ['toy', 'Spielzeug']], style: [['rug', 'Teppiche']], light: [['light', 'Lampen und Licht']], deco: [['win', 'Fenster'], ['wall', 'Bilder und Wand'], ['ceil', 'Decke'], ['trophy', 'Trophäen']] };
 
 /* Alte Fundstücke (Emojis aus ITEMS) werden als freie Kleinteile behandelt */
 function emojiDef(k) {
@@ -301,7 +318,7 @@ function emojiDef(k) {
 }
 function pieceDef(k) { return FURN[k] || (typeof ITEMS !== 'undefined' && ITEMS[k] ? emojiDef(k) : null) }
 function catalogDef(k) { return FURN[k] || WALLS[k] || FLOORS[k] || (typeof ITEMS !== 'undefined' && ITEMS[k] ? emojiDef(k) : null) }
-function isOwned(k) { const d = catalogDef(k); if (!d) return false; if (d.price === 0) return true; return state.owned.indexOf(k) >= 0 }
+function isOwned(k) { const d = catalogDef(k); if (!d) return false; if (d.trophy) return state.owned.indexOf(k) >= 0; if (d.price === 0) return true; return state.owned.indexOf(k) >= 0 }
 function bbOf(d) { return d.bb || (d.layer === 'floor' || d.layer === 'rug' ? [-d.w / 2, -d.h, d.w, d.h] : d.layer === 'ceil' ? [-d.w / 2, 0, d.w, d.h] : [-d.w / 2, -d.h / 2, d.w, d.h]) }
 function posY(it, d) {
   if (d.layer === 'floor') return ROW_Y[d.row || 'back'];

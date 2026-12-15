@@ -35,7 +35,7 @@
 .edtile .nm{display:block;margin-top:3px;line-height:1.15;word-break:break-word}
 .edtile .pr{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 .edtile.on{border-color:#7dbb96;background:#e8f6ed}
-.edtile.off{opacity:.5}
+.edtile.off{opacity:.5}.edtile.lock .th{filter:grayscale(1)}
 .edtile .em{font-size:30px;line-height:56px;height:56px}
 .ledot{display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #dce9dd;vertical-align:middle}
 .ledot.on{box-shadow:0 0 0 3px #4a8f6a}
@@ -158,10 +158,10 @@
     $e('edBg').innerHTML = R.bg; $e('edFg').innerHTML = R.fg;
   }
   function tile(k, kind, on) {
-    const d = catalogDef(k), owned = isOwned(k), canBuy = owned || state.stars >= d.price;
+    const d = catalogDef(k), owned = isOwned(k), lock = !isUnlocked(k), canBuy = !lock && (owned || state.stars >= d.price);
     let thumb = kind === 'wall' ? wallThumb(k) : kind === 'floor' ? floorThumb(k) : pieceThumb(k, tod());
-    const pr = on ? '✓ ' + (kind === 'piece' ? 'im Zimmer' : 'gewählt') : owned ? (d.price === 0 ? 'gratis' : 'gehört euch') : '⭐ ' + d.price;
-    return '<button type="button" class="edtile' + (on ? ' on' : '') + (canBuy ? '' : ' off') + '" data-k="' + k + '" data-kind="' + kind + '">' + thumb + '<span class="nm">' + esc(d.name) + '</span><span class="pr">' + pr + '</span></button>';
+    const pr = on ? '✓ ' + (kind === 'piece' ? 'im Zimmer' : 'gewählt') : lock ? (d.trophy ? '🏆 Erfolg' : '🔒 Tag ' + unlockDay(k)) : owned ? (d.price === 0 ? 'gratis' : 'gehört euch') : '⭐ ' + d.price + (dayNo() - unlockDay(k) <= 1 && unlockDay(k) > 1 ? ' · NEU' : '');
+    return '<button type="button" class="edtile' + (on ? ' on' : '') + (canBuy ? '' : ' off') + (lock ? ' lock' : '') + '" data-k="' + k + '" data-kind="' + kind + '">' + thumb + '<span class="nm">' + esc(d.name) + '</span><span class="pr">' + pr + '</span></button>';
   }
   function section(title, tiles) { return tiles ? '<h4>' + title + '</h4><div class="edgrid">' + tiles + '</div>' : '' }
   function piecesOf(cat) { const H = state.home; return Object.keys(FURN).filter(k => FURN[k].cat === cat).map(k => tile(k, 'piece', H.items.some(i => i.k === k))).join('') }
@@ -179,7 +179,7 @@
       h += '<p class="notice">Tipp: Oben im Bild könnt ihr mit „Nacht“ und „Schlaf“ ausprobieren, wie das Licht aussieht.</p>';
     } else if (E.tab === 'small') {
       const ks = Object.keys(ITEMS).filter(k => ITEMS[k].price || state.owned.indexOf(k) >= 0);
-      h += section('Kleine Schätze', ks.map(k => { const d = catalogDef(k), owned = isOwned(k), on = H.items.some(i => i.k === k), canBuy = owned || state.stars >= d.price; return '<button type="button" class="edtile' + (on ? ' on' : '') + (canBuy ? '' : ' off') + '" data-k="' + k + '" data-kind="piece"><span class="em">' + ITEMS[k].e + '</span><span class="nm">' + esc(d.name) + '</span><span class="pr">' + (on ? '✓ im Zimmer' : owned ? 'gehört euch' : '⭐ ' + d.price) + '</span></button>' }).join(''));
+      h += section('Kleine Schätze', ks.map(k => { const d = catalogDef(k), owned = isOwned(k), on = H.items.some(i => i.k === k), lock = !isUnlocked(k), canBuy = !lock && (owned || state.stars >= d.price); return '<button type="button" class="edtile' + (on ? ' on' : '') + (canBuy ? '' : ' off') + '" data-k="' + k + '" data-kind="piece"><span class="em">' + ITEMS[k].e + '</span><span class="nm">' + esc(d.name) + '</span><span class="pr">' + (on ? '✓ im Zimmer' : lock ? '🔒 Tag ' + unlockDay(k) : owned ? 'gehört euch' : '⭐ ' + d.price) + '</span></button>' }).join(''));
       h += '<p class="notice">Pip findet manchmal neue Schätze. Die könnt ihr hier im Zimmer verteilen.</p>';
     } else {
       EDCATS[E.tab].forEach(c => { h += section(c[1], piecesOf(c[0])) });
@@ -201,6 +201,7 @@
   function acquire(k) {
     if (isOwned(k)) return true;
     const d = catalogDef(k);
+    if (!isUnlocked(k)) { toast(d.trophy ? 'Diese Trophäe bekommt ihr für einen Erfolg (Tab Ziele).' : '🔒 Das gibt es ab Spieltag ' + unlockDay(k) + '. Noch ' + (unlockDay(k) - dayNo()) + ' Tag(e)!'); return false }
     if (state.stars < d.price) { toast('Dafür fehlen noch ' + (d.price - state.stars) + ' ⭐ – spielt ein Minispiel!'); return false }
     state.stars -= d.price; state.owned.push(k); log(kid() + ' hat „' + d.name + '“ gekauft.'); toast('Gekauft: ' + d.name + ' 🎉');
     return true;
@@ -236,7 +237,7 @@
     if (E.drag) E.drag = null;
     root.classList.remove('show');
     const changed = JSON.stringify(state.home) !== E.start;
-    if (changed) { log(kid() + ' hat Pips Zimmer neu gestaltet.'); setMsg('Wie schön! Das Zimmer gefällt mir!') }
+    if (changed) { log(kid() + ' hat Pips Zimmer neu gestaltet.'); setMsg('Wie schön! Das Zimmer gefällt mir!'); track('edit') }
     render();
     if (changed) setTimeout(() => playAnim('tada'), 250);
   }

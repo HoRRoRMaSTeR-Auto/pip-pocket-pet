@@ -1,6 +1,17 @@
-PIP POCKET PET V3.3 – KOSTENLOS, OFFLINE, ERWEITERBAR
+PIP POCKET PET V4 – KOSTENLOS, OFFLINE, ERWEITERBAR
 
-WAS IST NEU IN V3.3: GESTALTBARES ZIMMER
+WAS IST NEU IN V4: LANGZEIT-SPIELSPASS (ca. 55 TAGE BIS ALLES FREI IST)
+- Spieltage: Gezählt werden die Tage, an denen die App geöffnet wurde (oben "Tag 7"). Nur Spieltage schalten Neues frei, nicht Sterne. Man kann also nicht an einem Tag alles durchspielen. Wer einen Tag auslässt, verliert nichts, es dauert nur länger. Mehrere Tage in Folge ergeben eine Serie mit Extra-Belohnungen.
+- Freischaltplan: Jeden Tag oder alle paar Tage kommt etwas Neues in den Laden, die großen Sachen später (Holzbett Tag 14, Sofa Tag 24, Aquarium Tag 40, Kamin Tag 45, Sternenbett Tag 55). Gesperrtes ist im Editor mit "Tag X" markiert, neue Sachen mit "NEU". Alle Preise sind höher als in V3.3.
+- Spiele: Die Stufe Mittel gibt es ab Tag 3, Schwer ab Tag 7, Farbenecho ab Tag 4. Pro Tag bringen 6 Spiele volle Sterne, danach nur noch 1 Stern.
+- Wachstum: Fünf Stufen, die fünfte ist "Legende" (mit goldenem Glanz). Pro Tag gibt es höchstens 30 Wachstumspunkte, und jede Stufe hat einen frühesten Spieltag (4, 9, 18, 35).
+- Tagesaufgaben: Jeden Tag drei neue Aufgaben (3 Sterne je Aufgabe, 5 Sterne Bonus für alle drei). Unter "Heute" auf der Startseite.
+- Erfolge (Tab Ziele): 74 Erfolge in Stufen, z. B. Spieltage, Serie, Füttern, Spiele, Sterne, Album. Dafür gibt es Sterne, und manche schenken Trophäen für das Zimmer (Goldpokal, Regenbogen, Goldener Stern, Königsteppich).
+- Sammelalbum: 25 Schätze, die Pip nach und nach findet. Viele gibt es erst ab einem bestimmten Spieltag.
+- Alte Spielstände werden übernommen. Alles, was schon gekauft wurde, bleibt.
+- Einstellungen zum Anpassen stehen am Anfang von progress.js (Freischaltplan UNLOCK, Preisfaktor PRICE_MULT, Tageslimits, Spielstufen-Tage).
+
+WAS KAM IN V3.3 DAZU: GESTALTBARES ZIMMER
 - Oben im Bild auf "Gestalten" tippen (oder im Tab Zimmer auf "Zimmer gestalten"). Dort wählt ihr unten fünf Rubriken: Stil (Wandfarbe und Tapete, Fußboden, Teppiche), Möbel (Betten, Sofa, Sessel, Regale, Tisch, Pflanzen, Aquarium, Spielzeug), Licht, Deko (Fenster, Bilder, Uhr, Wimpelkette, Mobile) und Zeug (die kleinen Fundstücke).
 - Alles ist selbst gezeichnet, ca. 45 Möbel, 11 Wände und 8 Böden. Manches ist gratis, der Rest kostet Sterne. Beim Antippen wird gekauft und gleich aufgestellt.
 - Im Zimmerbild ein Teil antippen und mit dem Finger ziehen, um es zu verschieben. Darunter: Spiegeln und Wegräumen (gekaufte Sachen bleiben euch erhalten).
@@ -36,9 +47,10 @@ DATEIEN
 - index.html: Oberfläche, Spielregeln, Minispiele.
 - room.js: Katalog und Zeichnungen für Zimmer, Möbel, Wände, Böden und Licht (hier neue Möbel ergänzen).
 - roomedit.js: Der Editor zum Gestalten des Zimmers.
+- progress.js: Spieltage, Freischaltplan, Tagesaufgaben, Erfolge, Sammelalbum.
 - species.js: Zeichnungen aller Tierarten (hier neue Arten ergänzen, mit Bewegungsstil).
 - manifest.json: Installationsdaten (App-Name, Icons).
-- sw.js: Offline-Cache (Cache-Name v6).
+- sw.js: Offline-Cache (Cache-Name v7).
 - icon.svg, icon-192.png, icon-512.png: App-Symbol. Die PNGs braucht Chrome für die Installation.
 
 AUF DEM PC TESTEN
@@ -47,7 +59,7 @@ AUF DEM PC TESTEN
 3. Für den Offline-Cache: Im Ordner "python -m http.server 8000" starten und http://localhost:8000 öffnen.
 
 AUF DAS HONOR 6X BRINGEN (GITHUB PAGES, KOSTENLOS)
-1. Alle Dateien (index.html, species.js, room.js, roomedit.js, manifest.json, sw.js, icon.svg, icon-192.png, icon-512.png) in das bestehende Repository pip-pocket-pet hochladen und die alten ersetzen. Wichtig: direkt in den Hauptordner, nicht in einen Unterordner.
+1. Alle Dateien (index.html, species.js, room.js, progress.js, roomedit.js, manifest.json, sw.js, icon.svg, icon-192.png, icon-512.png) in das bestehende Repository pip-pocket-pet hochladen und die alten ersetzen. Wichtig: direkt in den Hauptordner, nicht in einen Unterordner.
 2. Unter Settings > Pages muss weiterhin "Deploy from a branch", main, /(root) eingestellt sein.
 3. Eine Minute warten, bis die Seite veröffentlicht ist.
 4. Am Handy mit WLAN die Adresse in Chrome öffnen, komplett laden lassen, dann Menü (drei Punkte) > App installieren / Zum Startbildschirm.
