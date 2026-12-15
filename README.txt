@@ -1,6 +1,15 @@
-PIP POCKET PET V3.2 – KOSTENLOS, OFFLINE, ERWEITERBAR
+PIP POCKET PET V3.3 – KOSTENLOS, OFFLINE, ERWEITERBAR
 
-WAS IST NEU IN V3.2
+WAS IST NEU IN V3.3: GESTALTBARES ZIMMER
+- Oben im Bild auf "Gestalten" tippen (oder im Tab Zimmer auf "Zimmer gestalten"). Dort wählt ihr unten fünf Rubriken: Stil (Wandfarbe und Tapete, Fußboden, Teppiche), Möbel (Betten, Sofa, Sessel, Regale, Tisch, Pflanzen, Aquarium, Spielzeug), Licht, Deko (Fenster, Bilder, Uhr, Wimpelkette, Mobile) und Zeug (die kleinen Fundstücke).
+- Alles ist selbst gezeichnet, ca. 45 Möbel, 11 Wände und 8 Böden. Manches ist gratis, der Rest kostet Sterne. Beim Antippen wird gekauft und gleich aufgestellt.
+- Im Zimmerbild ein Teil antippen und mit dem Finger ziehen, um es zu verschieben. Darunter: Spiegeln und Wegräumen (gekaufte Sachen bleiben euch erhalten).
+- Betten: Körbchen, Kuschelkissen, Holzbett, Tipi-Zelt, Hängematte, Sternenbett. Wenn Pip schlafen geht, läuft er zum Bett, legt sich hinein und wird (bei manchen Betten) zugedeckt. Beim Aufwachen steht er wieder auf.
+- Beleuchtung: Stehlampe, Tischlampe, Hängelampe, Lichterkette, Mond-Nachtlicht, Lavalampe, Kamin, Sternenlicht. Modus Auto (abends und nachts von allein), An oder Aus, dazu 5 Lichtfarben. Abends wird das Zimmer dunkler und die Lampen leuchten. Tagsüber fällt Licht durch das Fenster, und das Fenster zeigt Tag, Abend oder Nacht.
+- Mit den Knöpfen "Tag, Abend, Nacht, Schlaf" im Editor kann man ausprobieren, wie das Zimmer zu jeder Zeit aussieht.
+- Alte Spielstände werden übernommen: Eingerichtete Sachen aus V3.2 stehen weiter im Zimmer, Sterne und Besitz bleiben.
+
+WAS KAM IN V3.2 DAZU
 - Niedliche Bewegungen: Pip atmet, blinzelt, schaut sich um, hüpft, dreht sich, streckt sich, gähnt (nachts), wackelt mit Ohren und Schwanz und läuft von selbst durchs Zimmer (Hüpfen oder Watscheln, je nach Tier). Jede Art hat eine Lieblingsbewegung: Drache pustet Feuer, Giraffe wiegt den Hals, Fuchs springt, Panda kaut, Eule und Pinguin legen den Kopf schief.
 - Jede Aktion hat ihre Animation mit Teilchen: Füttern (Apfel, Kauen), Toben (Sprung oder Drehung mit Ball), Streicheln und Umarmen (Herzen), Waschen (Seifenblasen), Geschenk (Tusch). Mag Pip eine Aktion nicht, schüttelt er den Kopf.
 - Die Stimmung sieht man: hungrig (Bauch-Wackeln), müde (hängt durch), glücklich (hüpft, Ohren wackeln), traurig (zittert), schlafend (atmet langsam, Z-Zeichen).
@@ -25,9 +34,11 @@ WAS KAM IN V3 DAZU
 
 DATEIEN
 - index.html: Oberfläche, Spielregeln, Minispiele.
+- room.js: Katalog und Zeichnungen für Zimmer, Möbel, Wände, Böden und Licht (hier neue Möbel ergänzen).
+- roomedit.js: Der Editor zum Gestalten des Zimmers.
 - species.js: Zeichnungen aller Tierarten (hier neue Arten ergänzen, mit Bewegungsstil).
 - manifest.json: Installationsdaten (App-Name, Icons).
-- sw.js: Offline-Cache (Cache-Name v3).
+- sw.js: Offline-Cache (Cache-Name v6).
 - icon.svg, icon-192.png, icon-512.png: App-Symbol. Die PNGs braucht Chrome für die Installation.
 
 AUF DEM PC TESTEN
@@ -36,7 +47,7 @@ AUF DEM PC TESTEN
 3. Für den Offline-Cache: Im Ordner "python -m http.server 8000" starten und http://localhost:8000 öffnen.
 
 AUF DAS HONOR 6X BRINGEN (GITHUB PAGES, KOSTENLOS)
-1. Alle Dateien (index.html, species.js, manifest.json, sw.js, icon.svg, icon-192.png, icon-512.png) in das bestehende Repository pip-pocket-pet hochladen und die alten ersetzen. Wichtig: direkt in den Hauptordner, nicht in einen Unterordner.
+1. Alle Dateien (index.html, species.js, room.js, roomedit.js, manifest.json, sw.js, icon.svg, icon-192.png, icon-512.png) in das bestehende Repository pip-pocket-pet hochladen und die alten ersetzen. Wichtig: direkt in den Hauptordner, nicht in einen Unterordner.
 2. Unter Settings > Pages muss weiterhin "Deploy from a branch", main, /(root) eingestellt sein.
 3. Eine Minute warten, bis die Seite veröffentlicht ist.
 4. Am Handy mit WLAN die Adresse in Chrome öffnen, komplett laden lassen, dann Menü (drei Punkte) > App installieren / Zum Startbildschirm.
@@ -56,6 +67,7 @@ SO ERWEITERT MAN PIP
 - Neuer Gegenstand: In ITEMS einen Eintrag hinzufügen. Mit find:1 wird er gefunden, mit price:N kann man ihn im Laden kaufen.
 - Neues Minispiel: Eine Funktion nach dem Muster von memory(level), bugs(level), math(level) oder echo(level) schreiben, in startGame() eintragen, in GAMES und LEVEL_TEXT beschreiben und am Ende finishGame(key, level, leistung, text) aufrufen. Leistung ist eine Zahl von 0 bis 1, die Sterne ergeben sich aus der Stufe.
 - Schwierigkeit anpassen: Die Zahlen stehen am Anfang jeder Spielfunktion (zum Beispiel C in bugs(), P und limit in memory()). Die Sterne pro Stufe stehen in LEVELS.
+- Neues Möbelstück: In room.js in FURN einen Eintrag ergänzen (die Anleitung steht am Anfang der Datei: Name, Rubrik, Preis, Ebene, Größe und eine draw-Funktion, die SVG zurückgibt). Neue Wand oder neuer Boden: in WALLS oder FLOORS.
 - Neue Bewegung: In index.html im CSS eine Klasse .a-name mit @keyframes anlegen, die Dauer in ANIM_MS eintragen und mit playAnim('name') abspielen. Die Lieblingsbewegung einer Art steht in species.js bei moves.
 - Wachstum: STAGE_AT (Erfahrungspunkte pro Stufe) und STAGE_NAMES. Die Grafik pro Stufe steht in der draw-Funktion jeder Art in species.js.
 - Speicherstand: defaults() und load(). Neue Felder dort mit Standardwerten ergänzen. SAVE_KEY nie ändern, sonst gehen alte Stände verloren.
