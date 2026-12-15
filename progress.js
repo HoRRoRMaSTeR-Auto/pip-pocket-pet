@@ -79,7 +79,7 @@ function dayNo() { return (state.v4 && state.v4.days) || 1 }
 function unlockDay(k) { const d = catalogDef(k); return (d && d.price === 0 && !d.trophy) ? 1 : (UNLOCK[k] || 1) }
 function isUnlocked(k) { const d = catalogDef(k); if (!d) return false; if (d.trophy) return state.owned.indexOf(k) >= 0; return isOwned(k) || dayNo() >= unlockDay(k) }
 const levelOpen = i => dayNo() >= LEVEL_DAY[i];
-const gameOpen = k => dayNo() >= (GAME_DAY[k] || 1);
+const gameOpen = k => k === 'cookie' ? xmas() : dayNo() >= (GAME_DAY[k] || 1);
 function parseDay(k) { const p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]) }
 function addStars(n) { state.stars += n; state.v4.earned += n }
 /* Wachstumspunkte, aber höchstens EXP_CAP pro Tag, damit Pip nicht an einem Tag groß gespielt werden kann */
@@ -129,6 +129,7 @@ const QUEST = {
   game: { t: 'Spielt ein Minispiel', n: 1, get: p => p.game || 0 },
   game3: { t: 'Spielt 3 Minispiele', n: 3, get: p => p.game || 0 },
   star4: { t: 'Holt in einem Spiel 4 ⭐', n: 1, get: p => p.star4 || 0 },
+  cookie: { t: 'Verziert Plätzchen (Minispiel)', n: 1, get: p => p.g_cookie || 0 },
   gift: { t: 'Überrascht Pip mit einem Geschenk', n: 1, get: p => p.gift || 0 },
   sleep: { t: 'Bringt Pip ins Bett', n: 1, get: p => p.sleep || 0 },
   edit: { t: 'Verändert etwas im Zimmer', n: 1, get: p => p.edit || 0 },
@@ -137,7 +138,8 @@ const QUEST = {
 const QGROUPS = [['feed', 'clean', 'pet', 'play', 'hug'], ['game', 'game3', 'star4'], ['both', 'edit', 'gift', 'sleep']];
 function newQuests() {
   const k = dayKey(); let h = 7; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 100003;
-  state.v4.q = { key: k, ids: QGROUPS.map((g, i) => g[Math.floor(h / (i * 7 + 1)) % g.length]), done: [false, false, false], prog: {}, bonus: false };
+  const groups = QGROUPS.map((g, i) => (i === 1 && xmas()) ? ['cookie', 'game', 'cookie', 'star4'] : g);
+  state.v4.q = { key: k, ids: groups.map((g, i) => g[Math.floor(h / (i * 7 + 1)) % g.length]), done: [false, false, false], prog: {}, bonus: false };
 }
 function track(ev, n) {
   const v = state.v4; if (!state.hatched) return;
@@ -155,8 +157,10 @@ function tier(fam, icon, name, desc, stat, goals, rewards, trophies) {
   goals.forEach((g, i) => ACH.push({ id: fam + g, fam, icon, name: name + ' ' + ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][i], desc: desc.replace('#', g), stat, goal: g, reward: Math.max(2, Math.round(rewards[i] * 0.5)), trophy: (trophies || {})[i] }));
 }
 const ownedRoom = () => state.owned.filter(k => (FURN[k] && !FURN[k].trophy) || WALLS[k] || FLOORS[k]).length;
-const albumCount = () => Object.keys(ITEMS).filter(k => ITEMS[k].find && state.owned.indexOf(k) >= 0).length;
-const albumTotal = () => Object.keys(ITEMS).filter(k => ITEMS[k].find).length;
+const albumCount = () => Object.keys(ITEMS).filter(k => ITEMS[k].find && !ITEMS[k].xm && state.owned.indexOf(k) >= 0).length;
+const albumTotal = () => Object.keys(ITEMS).filter(k => ITEMS[k].find && !ITEMS[k].xm).length;
+const xmasCount = () => Object.keys(ITEMS).filter(k => ITEMS[k].xm && state.owned.indexOf(k) >= 0).length;
+const xmasTotal = () => Object.keys(ITEMS).filter(k => ITEMS[k].xm).length;
 tier('days', '📅', 'Treue Freunde', 'Spieltag # erreichen', () => dayNo(), [3, 7, 14, 21, 30, 45, 60, 100], [5, 12, 25, 30, 40, 50, 60, 100], { 6: 'f_trophy', 7: 'f_crownrug' });
 tier('streak', '🔥', 'Serie', '# Tage in Folge spielen', () => state.v4.bestStreak, [3, 7, 14, 30], [5, 12, 25, 50]);
 tier('feed', '🍎', 'Feinschmecker', 'Pip # Mal füttern', cnt('feed'), [10, 50, 150, 400], [3, 8, 18, 40]);
@@ -178,6 +182,12 @@ tier('album', '📖', 'Sammler', '# Schätze im Album', albumCount, [5, 12, 20, 
 tier('stage', '🌱', 'Groß geworden', 'Pip erreicht Stufe #', () => state.stage, [1, 2, 3, 4], [5, 15, 30, 80]);
 tier('team', '🤝', 'Teamgeist', '# Teamgeschenke bekommen', () => state.teamGifts, [3, 10, 30], [6, 18, 40]);
 tier('room', '🏠', 'Einrichter', '# Möbel, Wände oder Böden besitzen', ownedRoom, [5, 15, 30, 60], [4, 10, 25, 50]);
+tier('legend', '👑', 'Legendensammler', 'Mit # Tierarten die Stufe Legende erreichen', () => state.v4.legends.length, [1, 3, 8], [20, 50, 150]);
+tier('gen', '🥚', 'Neue Runde', 'Die Runde # erreichen', () => state.v4.gen || 1, [2, 3, 5], [20, 40, 80]);
+tier('g_cookie', '🍪', 'Plätzchenbäcker', '# Plätzchen-Spiele spielen (Weihnachtszeit)', cnt('g_cookie'), [3, 12], [10, 25]);
+tier('xmasfind', '🎄', 'Weihnachtsschätze', '# Weihnachtsschätze finden (Weihnachtszeit)', xmasCount, [3, 6, 10], [8, 15, 30]);
+tier('xmasgift', '🎁', 'Frohe Weihnachten', 'Die Bescherung von Pip erleben', () => Object.keys(state.v4.xg || {}).length, [1], [20]);
+const SEASON_FAMS = ['g_cookie', 'xmasfind', 'xmasgift'];
 tier('edit', '🎨', 'Innenarchitekt', 'Das Zimmer # Mal umgestalten', cnt('edit'), [3, 15, 40], [3, 8, 20]);
 
 function checkProgress() {
@@ -225,11 +235,30 @@ function renderGoals() {
   const done = ACH.filter(a => v.ach[a.id]).length;
   h += '<h4>Erfolge · ' + done + ' von ' + ACH.length + '</h4>';
   const rows = [];
-  FAMS.forEach(f => { const list = ACH.filter(a => a.fam === f), nx = list.find(a => !v.ach[a.id]); if (nx) rows.push({ a: nx, p: Math.min(1, nx.stat() / nx.goal), n: list.filter(a => v.ach[a.id]).length, t: list.length }) });
+  FAMS.forEach(f => { if (SEASON_FAMS.indexOf(f) >= 0 && !xmas() && !ACH.some(a => a.fam === f && v.ach[a.id])) return; const list = ACH.filter(a => a.fam === f), nx = list.find(a => !v.ach[a.id]); if (nx) rows.push({ a: nx, p: Math.min(1, nx.stat() / nx.goal), n: list.filter(a => v.ach[a.id]).length, t: list.length }) });
   rows.sort((x, y) => y.p - x.p);
   h += rows.map(r => '<div class="arow"><span class="ai">' + r.a.icon + '</span><div class="ab"><div class="an"><b>' + esc(r.a.name) + '</b><span>+' + r.a.reward + ' ⭐' + (r.a.trophy ? ' 🏆' : '') + '</span></div><div class="ad">' + esc(r.a.desc) + ' · ' + Math.min(r.a.goal, r.a.stat()) + '/' + r.a.goal + '</div>' + pbar(r.p) + '</div></div>').join('');
   if (!rows.length) h += '<p class="notice">Wow, alle Erfolge geschafft!</p>';
   h += '<h4>Sammelalbum · ' + albumCount() + ' von ' + albumTotal() + '</h4><div class="album">' + Object.keys(ITEMS).filter(k => ITEMS[k].find).map(k => { const it = ITEMS[k], got = state.owned.indexOf(k) >= 0; return '<div class="alb' + (got ? ' got' : '') + '"><span class="e">' + (got ? it.e : '❔') + '</span><span class="n">' + (got ? esc(it.n) : (it.fd && it.fd > dayNo() ? 'ab Tag ' + it.fd : '???')) + '</span></div>' }).join('') + '</div>';
   h += '<p class="notice">Pip findet beim Erkunden und beim Spielen neue Schätze. Welche es gibt, hängt vom Spieltag ab.</p>';
+  if (xmas() || xmasCount() > 0) h += '<h4>🎄 Weihnachtsalbum · ' + xmasCount() + ' von ' + xmasTotal() + '</h4><div class="album">' + Object.keys(ITEMS).filter(k => ITEMS[k].xm).map(k => { const it = ITEMS[k], got = state.owned.indexOf(k) >= 0; return '<div class="alb' + (got ? ' got' : '') + '"><span class="e">' + (got ? it.e : '❔') + '</span><span class="n">' + (got ? esc(it.n) : '???') + '</span></div>' }).join('') + '</div><p class="notice">Weihnachtsschätze findet Pip nur in der Weihnachtszeit, und es gibt sie jedes Jahr wieder. Wer sie behält, hat sie für immer.</p>';
+  h += '<h4>👑 Ahnengalerie · ' + v.legends.length + ' von ' + SPECIES_ORDER.length + ' Legenden</h4><div class="album legends">' + SPECIES_ORDER.map(k => { const got = v.legends.indexOf(k) >= 0; return '<div class="alb' + (got ? ' got' : '') + '"><span class="lg">' + (got ? creatureSVG({ species: k, stage: 3, m: 'happy', sl: false, dirty: false, uid: 'l' + k }) : '<i>❔</i>') + '</span><span class="n">' + esc(SPECIES[k].name) + '</span></div>' }).join('') + '</div>';
+  if (v.hall.length) h += v.hall.slice().reverse().slice(0, 8).map(e => '<div class="qrow"><span>🥚</span><span class="qt">' + esc(e.name) + ' (' + esc((SPECIES[e.species] || {}).name || '') + ') · Runde ' + e.gen + ' · ' + e.days + ' Tage · ' + esc(STAGE_NAMES[Math.min(4, e.stage)]) + '</span></div>').join('');
+  h += '<p class="notice">Wer eine Tierart bis zur Legende bringt, trägt sie hier ein. Mit einer neuen Runde (Tab Setup) geht es von vorn los, aber Zimmer, Möbel, Erfolge und Album bleiben.</p>';
   $('goalsBody').innerHTML = h;
+}
+
+/* ---------- Neue Runde und Legenden ---------- */
+function registerLegend() { const v = state.v4; if (v.legends.indexOf(state.species) < 0) { v.legends.push(state.species); log(state.name + ' ist jetzt eine Legende: ' + SPECIES[state.species].name + '!') } }
+/* Pip geht in den Ruhestand, ein neues Ei kommt. Zimmer, Besitz, Erfolge, Album und Sterne bleiben. Gibt das Startgeschenk zurück. */
+function newRound() {
+  const v = state.v4, d = defaults();
+  if (state.stage >= 4) registerLegend();
+  v.hall.push({ name: state.name, species: state.species, stage: state.stage, days: v.days, gen: v.gen || 1 });
+  v.gen = (v.gen || 1) + 1;
+  Object.assign(state, { hatched: false, sleeping: false, stage: 0, exp: 0, stats: d.stats, createdAt: now(), lastAt: now(), lastGiftDay: '', message: '', messageAt: 0 });
+  state.diary = [{ at: now(), text: 'Runde ' + v.gen + ' beginnt: Ein neues Ei ist aufgetaucht.' }].concat(state.diary).slice(0, 60);
+  v.days = 1; v.streak = 0; v.lastDay = ''; v.q = null; v.expd = null;
+  const b = Math.min(100, 25 * (v.gen - 1)); if (b) addStars(b);
+  return b;
 }

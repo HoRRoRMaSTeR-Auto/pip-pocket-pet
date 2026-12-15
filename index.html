@@ -324,7 +324,11 @@ textarea{max-width:none;font-size:12px}
   <p class="notice">Wenn du die Adresse wechselst oder den Browser, ist der Spielstand weg. Mit dem Sicherungscode kannst du ihn mitnehmen.</p>
   <textarea id="backupText" rows="3" placeholder="Hier steht der Sicherungscode oder füge einen ein"></textarea>
   <button class="smallbtn" id="backupMake">Code erstellen</button><button class="smallbtn" id="backupLoad">Code einspielen</button>
-  <h4 style="margin-top:14px">Neu anfangen</h4>
+  <div class="settingsline" id="snowLine" style="display:none"><label for="snowSel">Schnee im Zimmer</label><select id="snowSel"><option value="1">An</option><option value="0">Aus</option></select></div>
+  <h4 style="margin-top:14px">Neue Runde</h4>
+  <p class="notice">Ab der Stufe „Weiser Freund“ kann Pip in den Ruhestand gehen. Zimmer, Möbel, Erfolge, Album und Sterne bleiben, ein neues Ei wartet und die Spieltage beginnen neu. Pip kommt in die Ahnengalerie (Tab Ziele).</p>
+  <button class="smallbtn" id="newRound">🥚 Neue Runde starten</button>
+  <h4 style="margin-top:14px">Alles löschen</h4>
   <button class="smallbtn reset" id="reset">Pet zurücksetzen</button>
   <p class="notice">Löscht den Spielstand in diesem Browser. Version 3.2.</p>
  </div>
@@ -349,6 +353,7 @@ textarea{max-width:none;font-size:12px}
 <script src="species.js"></script>
 <script src="room.js"></script>
 <script src="progress.js"></script>
+<script src="xmas.js"></script>
 <script>
 /* PIP V3 – Zustand, Regeln, Darstellung, Aktionen, Minispiele.
    SAVE_KEY bleibt absichtlich gleich, damit alte Spielstände (V1/V2) weiterlaufen. */
@@ -374,7 +379,7 @@ const ITEMS={
  picture:{e:'🖼️',n:'Bild',price:12},music:{e:'🎵',n:'Musik',price:12},teddy:{e:'🐻',n:'Plüschbär',price:15},
  fish:{e:'🐠',n:'Fisch',price:18},telescope:{e:'🔭',n:'Fernrohr',price:20}
 };
-Object.assign(ITEMS,EXTRA_FINDS);
+Object.assign(ITEMS,EXTRA_FINDS,XMAS_FINDS);
 Object.keys(ITEMS).forEach(k=>{if(ITEMS[k].price)ITEMS[k].price=Math.round(ITEMS[k].price*PRICE_MULT)});
 const OLD_FINDS={'a shiny pebble':'pebble','a little feather':'feather','a tiny leaf':'leaf','a button':'button','a star-shaped doodle':'doodle','a tiny flower':'flower','a paper crown':'crown','a warm scarf':'scarf','a smooth pebble':'pebble'};
 const STAGE_NAMES=['Baby','Kleiner Freund','Abenteurer','Weiser Freund','Legende'];
@@ -392,7 +397,7 @@ const PERSONALITIES={
 const defaults=()=>({name:'Pip',hatched:false,createdAt:now(),lastAt:now(),stats:{hunger:78,happiness:78,energy:80,clean:85},sleeping:false,stage:0,exp:0,
  diary:[{at:now(),text:'Ein Ei ist aufgetaucht. Wer schlüpft wohl daraus?'}],owned:[],room:[],home:defaultHome(),stars:0,teamGifts:0,
  players:[{name:'Kind 1',actions:0,stars:0,games:0},{name:'Kind 2',actions:0,stars:0,games:0}],
- day:{key:'',did:[false,false],bonus:false},lastGiftDay:'',lastInteraction:now(),message:'',messageAt:0,personality:'curious',species:'pip',v2:{version:2},v3:{version:3,best:{}},v4:{version:4,days:1,lastDay:'',streak:0,bestStreak:0,cnt:{},ach:{},q:null,earned:0,expd:null}});
+ day:{key:'',did:[false,false],bonus:false},lastGiftDay:'',lastInteraction:now(),message:'',messageAt:0,personality:'curious',species:'pip',v2:{version:2},v3:{version:3,best:{}},v4:{version:4,days:1,lastDay:'',streak:0,bestStreak:0,cnt:{},ach:{},q:null,earned:0,expd:null,gen:1,hall:[],legends:[],snow:true,xg:{}}});
 
 function load(){
  let s=null;try{s=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){}
@@ -415,6 +420,7 @@ function load(){
  st.v4=Object.assign({},d.v4,s.v4||{},{version:4});
  if(!st.v4.cnt||typeof st.v4.cnt!=='object')st.v4.cnt={};
  if(!st.v4.ach||typeof st.v4.ach!=='object')st.v4.ach={};
+ if(!Array.isArray(st.v4.hall))st.v4.hall=[];if(!Array.isArray(st.v4.legends))st.v4.legends=[];if(!st.v4.xg||typeof st.v4.xg!=='object')st.v4.xg={};
  if(!s.v4){st.v4.days=Math.max(1,Math.min(7,Math.floor((Date.now()-(st.createdAt||Date.now()))/86400000)+1));st.v4.earned=(st.players||[]).reduce((a,p)=>a+(p.stars||0),0)}
  return st;
 }
@@ -447,6 +453,7 @@ function mood(){
 }
 function idleSpeech(){
  const m=mood().k;if(m==='sleep')return 'Zzz …';
+ const xs=xmasSpeech();if(xs&&['joy','happy','quiet'].indexOf(m)>=0)return xs;
  const base={hungry:'Mein Bauch knurrt … vielleicht ein Snack?',tired:'Ein bisschen Ruhe wäre schön.',dirty:'Darf ich ein Schaumbad nehmen?',joy:'Heute glitzert alles!',happy:'Ich bin gern bei euch!',quiet:'Habt ihr Zeit für mich?',cuddle:'Eine Umarmung würde mir guttun.'};
  if(timeOfDay()==='night'&&['joy','happy','quiet'].indexOf(m)>=0)return 'Es ist spät … wollen wir schlafen gehen?';
  return base[m]||'Hallo, Freunde!';
@@ -510,7 +517,7 @@ function render(){
  if(svg!==lastSvg){$('creature').innerHTML=svg;lastSvg=svg}
  MOODS.forEach(k=>$('creature').classList.toggle('m-'+k,state.hatched&&k===m.k));
  if(state.sleeping)stopWalk();
- fitRoom();renderHome(tod);syncBed();
+ fitRoom();renderHome(tod);syncBed();xmasUI();
  $('starChip').textContent='⭐ '+state.stars;$('dayChip').textContent='📅 Tag '+dayNo();
  $('care0').textContent='👦 '+state.players[0].name;$('care1').textContent='👦 '+state.players[1].name;
  document.querySelectorAll('[data-care]').forEach(b=>b.classList.toggle('active',Number(b.dataset.care)===currentCare));
@@ -521,7 +528,7 @@ function render(){
  $('growLabel').textContent='✨ '+stageName();
  $('diary').innerHTML=state.diary.map(e=>`<p>${esc(e.text)} <span class="notice">· ${new Date(e.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></p>`).join('');
  renderRoomSummary();renderTeam();renderToday();renderGoals();
- setVal('rename',state.name);setVal('speciesSel',state.species);setVal('rn0',state.players[0].name);setVal('rn1',state.players[1].name);
+ setVal('snowSel',state.v4.snow===false?'0':'1');setVal('rename',state.name);setVal('speciesSel',state.species);setVal('rn0',state.players[0].name);setVal('rn1',state.players[1].name);
  $('ageLabel').textContent=ageDays()+(ageDays()===1?' Tag':' Tage');$('stageLabel').textContent=stageName();
  save();
 }
@@ -578,9 +585,9 @@ function addItem(id){
  if(smalls.length<6&&!H.items.some(i=>i.k===id))H.items.push({k:id,x:SMALL_XS[smalls.length%6],y:196});
 }
 function giveItem(){
- const pool=Object.keys(ITEMS).filter(id=>ITEMS[id].find&&state.owned.indexOf(id)<0&&(ITEMS[id].fd||1)<=dayNo());
+ const pool=Object.keys(ITEMS).filter(id=>ITEMS[id].find&&state.owned.indexOf(id)<0&&(ITEMS[id].fd||1)<=dayNo()&&(!ITEMS[id].xm||xmas()));
  if(!pool.length){addStars(3);return null}
- const id=pick(pool);addItem(id);return id;
+ const xp=pool.filter(i=>ITEMS[i].xm),id=(xp.length&&Math.random()<.6)?pick(xp):pick(pool);addItem(id);return id;
 }
 
 function reaction(action){
@@ -632,7 +639,7 @@ function credit(){
   log(t);toast('🎁 '+t);
  }
 }
-function checkGrowth(){while(state.stage<4&&state.exp>=STAGE_AT[state.stage+1]&&dayNo()>=STAGE_DAY[state.stage+1]){state.stage++;log(`${state.name} ist jetzt: ${stageName()}!`);toast(`🎉 ${state.name} ist gewachsen: ${stageName()}!`);queueAnim('evolve')}}
+function checkGrowth(){while(state.stage<4&&state.exp>=STAGE_AT[state.stage+1]&&dayNo()>=STAGE_DAY[state.stage+1]){state.stage++;if(state.stage>=4)registerLegend();log(`${state.name} ist jetzt: ${stageName()}!`);toast(`🎉 ${state.name} ist gewachsen: ${stageName()}!`);queueAnim('evolve')}}
 
 /* ---------- Bewegungen ----------
    Nur transform und opacity, damit es auch auf einem älteren Handy flüssig bleibt.
@@ -757,10 +764,11 @@ const LEVEL_TEXT={
  math:['8 Aufgaben, so viel Zeit du willst.','10 Aufgaben, 12 Sekunden pro Aufgabe.','12 Aufgaben, 9 Sekunden, auch Doppelschritte.'],
  echo:['Bis Runde 6 mit 4 Tieren.','Bis Runde 9, schneller.','Bis Runde 12 mit 6 Tieren, ab Runde 8 rückwärts!']
 };
+Object.assign(GAMES,XMAS_GAMES);Object.assign(LEVEL_TEXT,XMAS_LEVEL_TEXT);
 const best=(g,l)=>(state.v3.best&&state.v3.best[g+l])||0;
 function gameMenu(){
  stopGame();
- ov(`<h2>🎮 Minispiele</h2><p class="notice">Jedes Spiel kostet ${esc(state.name)} etwas Energie und bringt ⭐ für den Laden. Schwerere Stufen bringen mehr Sterne.</p><div class="gamecards">${Object.keys(GAMES).map(k=>{const g=GAMES[k];if(!gameOpen(k))return `<div class="gamecard locked"><b>🔒 ${g.name}</b>Gibt es ab Spieltag ${GAME_DAY[k]}.</div>`;return `<button class="gamecard" data-game="${k}"><b>${g.icon} ${g.name}</b>${g.desc}<span class="rec">Rekorde: ${LEVELS.map((l,i)=>l.icon+' '+(best(k,i)||'–')).join('  ')}</span></button>`}).join('')}</div>`);
+ ov(`<h2>🎮 Minispiele</h2><p class="notice">Jedes Spiel kostet ${esc(state.name)} etwas Energie und bringt ⭐ für den Laden. Schwerere Stufen bringen mehr Sterne.</p><div class="gamecards">${Object.keys(GAMES).map(k=>{const g=GAMES[k];if(!gameOpen(k))return `<div class="gamecard locked"><b>${k==='cookie'?'🎄':'🔒'} ${g.name}</b>${k==='cookie'?'Gibt es nur in der Weihnachtszeit (Dezember bis 6. Januar).':'Gibt es ab Spieltag '+GAME_DAY[k]+'.'}</div>`;return `<button class="gamecard" data-game="${k}"><b>${g.icon} ${g.name}</b>${g.desc}<span class="rec">Rekorde: ${LEVELS.map((l,i)=>l.icon+' '+(best(k,i)||'–')).join('  ')}</span></button>`}).join('')}</div>`);
 }
 function levelMenu(key){
  stopGame();const g=GAMES[key];
@@ -770,7 +778,7 @@ function startGame(key,level){
  stopGame();level=Number(level)||0;
  if(!gameOpen(key)||!levelOpen(level)){gameMenu();return}
  if(state.stats.energy<12){ov(`<div class="result"><h2>Pip ist zu müde 😪</h2><p>Lasst Pip ein bisschen schlafen.</p><button class="bigbtn" data-back="1">Zurück</button></div>`);return}
- ({memory,bugs,math,echo})[key](level);
+ ({memory,bugs,math,echo,cookie})[key](level);
 }
 /* perf = 0 bis 1. Daraus werden die Sterne der Stufe (mindestens 1). */
 function finishGame(key,level,perf,detail){
@@ -939,6 +947,7 @@ document.querySelectorAll('[data-action]').forEach(btn=>btn.addEventListener('cl
 $('gamesBtn').addEventListener('click',openGames);
 $('ovClose').addEventListener('click',closeOv);
 $('overlay').addEventListener('click',e=>{
+ if(e.target.closest&&e.target.closest('[data-xclose]')){closeOv();return}
  const g=e.target.closest?e.target.closest('[data-game]'):null;
  if(g){if(g.dataset.level===undefined)levelMenu(g.dataset.game);else startGame(g.dataset.game,g.dataset.level);return}
  const b=e.target.closest?e.target.closest('[data-back]'):null;
@@ -957,6 +966,13 @@ document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
  btn.classList.add('active');$(btn.dataset.tab+'Panel').classList.add('active');
 }));
+$('snowSel').addEventListener('change',()=>{state.v4.snow=$('snowSel').value==='1';render()});
+$('newRound').addEventListener('click',()=>{
+ if(!state.hatched||state.stage<3){toast('Die neue Runde gibt es ab der Stufe „Weiser Freund“.');return}
+ if(confirm('Pip geht in den Ruhestand und kommt in die Ahnengalerie. Zimmer, Möbel, Erfolge, Album und Sterne bleiben euch. Ein neues Ei wartet, die Spieltage beginnen wieder bei 1. Neue Runde starten?')){
+  const b=newRound();chosenSpecies=SPECIES_ORDER.find(k=>state.v4.legends.indexOf(k)<0)||'pip';chosenPersonality=state.personality||'curious';initHatchForm();render();toast('🥚 Runde '+state.v4.gen+' beginnt!'+(b?' +'+b+' ⭐ Startgeschenk':''))
+ }
+});
 $('editBtn').addEventListener('click',()=>openRoomEdit());
 $('roomOpen').addEventListener('click',()=>openRoomEdit());
 window.addEventListener('resize',()=>{fitRoom();syncBed()});
@@ -965,7 +981,7 @@ $('hatchBtn').addEventListener('click',()=>{
  const n=$('hName').value.trim().slice(0,16);if(n)state.name=n;
  [0,1].forEach(i=>{const v=$('hK'+i).value.trim().slice(0,14);if(v)state.players[i].name=v});
  log(`${state.name} ist geschlüpft: ${SPECIES[state.species].name}, Persönlichkeit ${personality().label}!`);
- setMsg(phrase('hello'));render();playAnim('hatch');
+ setMsg(phrase('hello'));checkProgress();render();playAnim('hatch');
 });
 SPECIES_ORDER.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=SPECIES[k].name;$('speciesSel').appendChild(o)});
 $('speciesSel').addEventListener('change',()=>{
@@ -995,8 +1011,8 @@ $('reset').addEventListener('click',()=>{
 });
 
 /* Start */
-initHatchForm();applyTime();checkGrowth();render();idleT=setTimeout(idleTick,2500);
-setInterval(()=>{if(!$('overlay').classList.contains('show')){applyTime();render()}},60000);
+xmasInit();initHatchForm();applyTime();checkGrowth();render();setTimeout(checkXmasGift,1500);idleT=setTimeout(idleTick,2500);
+setInterval(()=>{if(!$('overlay').classList.contains('show')){applyTime();render();checkXmasGift()}},60000);
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 </script>
 <script src="roomedit.js"></script>

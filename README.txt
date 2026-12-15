@@ -1,6 +1,14 @@
-PIP POCKET PET V4 – KOSTENLOS, OFFLINE, ERWEITERBAR
+PIP POCKET PET V4.1 – KOSTENLOS, OFFLINE, ERWEITERBAR
 
-WAS IST NEU IN V4: LANGZEIT-SPIELSPASS (ca. 55 TAGE BIS ALLES FREI IST)
+WAS IST NEU IN V4.1: WEIHNACHTEN UND NEUE RUNDE
+- Weihnachtszeit (1. Dezember bis 6. Januar, jedes Jahr wieder): Schnee im Zimmer (im Tab Setup abschaltbar), eine blinkende Lichterkette oben, weihnachtliche Sprüche von Pip und ein Zähler "noch X Mal schlafen".
+- Neues Minispiel "Plätzchen verzieren" (nur in der Weihnachtszeit, drei Stufen): Nach Bestellung Zuckerguss wählen und Verzierungen auf die Plätzchen setzen. Auf Mittel und Schwer verschwindet die Bestellung nach wenigen Sekunden, man muss sie sich merken.
+- Bescherung am 24., 25. und 26. Dezember: Pip schenkt jedem Kind 25 Sterne und einen Weihnachtsschatz.
+- Weihnachtsalbum mit 10 Schätzen, die Pip nur in der Weihnachtszeit findet. Nicht jeder muss gelingen. Was man hat, behält man für immer.
+- Zum Ausprobieren außerhalb der Saison die Adresse mit ?xmas=1 öffnen (oder ?xmas=gift für die Bescherung, ?xmas=0 zum Abschalten).
+- Neue Runde (Tab Setup, ab Stufe Weiser Freund): Pip geht in den Ruhestand, ein neues Ei kommt, die Spieltage fangen wieder bei 1 an. Zimmer, Möbel, Erfolge, Album und Sterne bleiben, jede neue Runde bringt Startsterne. Alle acht Tierarten bis zur Legende zu bringen füllt die Ahnengalerie (Tab Ziele) und bringt eigene Erfolge.
+
+WAS KAM IN V4 DAZU: LANGZEIT-SPIELSPASS (ca. 55 TAGE BIS ALLES FREI IST)
 - Spieltage: Gezählt werden die Tage, an denen die App geöffnet wurde (oben "Tag 7"). Nur Spieltage schalten Neues frei, nicht Sterne. Man kann also nicht an einem Tag alles durchspielen. Wer einen Tag auslässt, verliert nichts, es dauert nur länger. Mehrere Tage in Folge ergeben eine Serie mit Extra-Belohnungen.
 - Freischaltplan: Jeden Tag oder alle paar Tage kommt etwas Neues in den Laden, die großen Sachen später (Holzbett Tag 14, Sofa Tag 24, Aquarium Tag 40, Kamin Tag 45, Sternenbett Tag 55). Gesperrtes ist im Editor mit "Tag X" markiert, neue Sachen mit "NEU". Alle Preise sind höher als in V3.3.
 - Spiele: Die Stufe Mittel gibt es ab Tag 3, Schwer ab Tag 7, Farbenecho ab Tag 4. Pro Tag bringen 6 Spiele volle Sterne, danach nur noch 1 Stern.
@@ -47,10 +55,11 @@ DATEIEN
 - index.html: Oberfläche, Spielregeln, Minispiele.
 - room.js: Katalog und Zeichnungen für Zimmer, Möbel, Wände, Böden und Licht (hier neue Möbel ergänzen).
 - roomedit.js: Der Editor zum Gestalten des Zimmers.
+- xmas.js: Weihnachtszeit mit Schnee, Girlande, Bescherung und dem Plätzchen-Spiel.
 - progress.js: Spieltage, Freischaltplan, Tagesaufgaben, Erfolge, Sammelalbum.
 - species.js: Zeichnungen aller Tierarten (hier neue Arten ergänzen, mit Bewegungsstil).
 - manifest.json: Installationsdaten (App-Name, Icons).
-- sw.js: Offline-Cache (Cache-Name v7).
+- sw.js: Offline-Cache (Cache-Name v8).
 - icon.svg, icon-192.png, icon-512.png: App-Symbol. Die PNGs braucht Chrome für die Installation.
 
 AUF DEM PC TESTEN
@@ -59,7 +68,7 @@ AUF DEM PC TESTEN
 3. Für den Offline-Cache: Im Ordner "python -m http.server 8000" starten und http://localhost:8000 öffnen.
 
 AUF DAS HONOR 6X BRINGEN (GITHUB PAGES, KOSTENLOS)
-1. Alle Dateien (index.html, species.js, room.js, progress.js, roomedit.js, manifest.json, sw.js, icon.svg, icon-192.png, icon-512.png) in das bestehende Repository pip-pocket-pet hochladen und die alten ersetzen. Wichtig: direkt in den Hauptordner, nicht in einen Unterordner.
+1. Alle Dateien (index.html, species.js, room.js, progress.js, xmas.js, roomedit.js, manifest.json, sw.js, icon.svg, icon-192.png, icon-512.png) in das bestehende Repository pip-pocket-pet hochladen und die alten ersetzen. Wichtig: direkt in den Hauptordner, nicht in einen Unterordner.
 2. Unter Settings > Pages muss weiterhin "Deploy from a branch", main, /(root) eingestellt sein.
 3. Eine Minute warten, bis die Seite veröffentlicht ist.
 4. Am Handy mit WLAN die Adresse in Chrome öffnen, komplett laden lassen, dann Menü (drei Punkte) > App installieren / Zum Startbildschirm.
