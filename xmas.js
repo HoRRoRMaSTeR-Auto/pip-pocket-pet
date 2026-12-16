@@ -10,6 +10,9 @@ const XM_FORCE = (function () { const m = /[?&]xmas=(\w+)/.exec(location.search)
 function xmas() {
   if (XM_FORCE === '0') return false;
   if (XM_FORCE) return true;
+  const mode = typeof state !== 'undefined' && state && state.v4 ? state.v4.xmasMode : 'auto';   // Schalter in den Einstellungen
+  if (mode === 'on') return true;
+  if (mode === 'off') return false;
   const d = new Date(), m = d.getMonth(), day = d.getDate();
   return m === 11 || (m === 0 && day <= 6);
 }

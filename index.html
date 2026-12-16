@@ -310,6 +310,7 @@ textarea{max-width:none;font-size:12px}
   <p class="notice">Hier gestaltet ihr Pips Zimmer: Wände, Boden, Möbel, Bett, Lampen und Deko. Sterne ⭐ gibt es bei Minispielen.</p>
   <div id="roomSummary" class="notice" style="margin:8px 0"></div>
   <button class="bigbtn" id="roomOpen" type="button" style="width:100%;margin:0">🏠 Zimmer gestalten</button>
+  <button class="bigbtn" id="wardOpen" type="button" style="width:100%;margin:8px 0 0;background:#f6e3ef;color:var(--ink)">👕 Kleiderschrank</button>
  </div>
  <div id="goalsPanel" class="panel"><div id="goalsBody"></div></div>
  <div id="teamPanel" class="panel"><div id="teamBody"></div></div>
@@ -324,6 +325,7 @@ textarea{max-width:none;font-size:12px}
   <p class="notice">Wenn du die Adresse wechselst oder den Browser, ist der Spielstand weg. Mit dem Sicherungscode kannst du ihn mitnehmen.</p>
   <textarea id="backupText" rows="3" placeholder="Hier steht der Sicherungscode oder füge einen ein"></textarea>
   <button class="smallbtn" id="backupMake">Code erstellen</button><button class="smallbtn" id="backupLoad">Code einspielen</button>
+  <div class="settingsline"><label for="xmasSel">🎄 Weihnachten</label><select id="xmasSel"><option value="auto">Automatisch (Dez. bis 6. Jan.)</option><option value="on">Immer an</option><option value="off">Aus</option></select></div>
   <div class="settingsline" id="snowLine" style="display:none"><label for="snowSel">Schnee im Zimmer</label><select id="snowSel"><option value="1">An</option><option value="0">Aus</option></select></div>
   <h4 style="margin-top:14px">Neue Runde</h4>
   <p class="notice">Ab der Stufe „Weiser Freund“ kann Pip in den Ruhestand gehen. Zimmer, Möbel, Erfolge, Album und Sterne bleiben, ein neues Ei wartet und die Spieltage beginnen neu. Pip kommt in die Ahnengalerie (Tab Ziele).</p>
@@ -352,6 +354,7 @@ textarea{max-width:none;font-size:12px}
 
 <script src="species.js"></script>
 <script src="room.js"></script>
+<script src="xmasdeco.js"></script>
 <script src="progress.js"></script>
 <script src="xmas.js"></script>
 <script>
@@ -397,7 +400,7 @@ const PERSONALITIES={
 const defaults=()=>({name:'Pip',hatched:false,createdAt:now(),lastAt:now(),stats:{hunger:78,happiness:78,energy:80,clean:85},sleeping:false,stage:0,exp:0,
  diary:[{at:now(),text:'Ein Ei ist aufgetaucht. Wer schlüpft wohl daraus?'}],owned:[],room:[],home:defaultHome(),stars:0,teamGifts:0,
  players:[{name:'Kind 1',actions:0,stars:0,games:0},{name:'Kind 2',actions:0,stars:0,games:0}],
- day:{key:'',did:[false,false],bonus:false},lastGiftDay:'',lastInteraction:now(),message:'',messageAt:0,personality:'curious',species:'pip',v2:{version:2},v3:{version:3,best:{}},v4:{version:4,days:1,lastDay:'',streak:0,bestStreak:0,cnt:{},ach:{},q:null,earned:0,expd:null,gen:1,hall:[],legends:[],snow:true,xg:{}}});
+ day:{key:'',did:[false,false],bonus:false},lastGiftDay:'',lastInteraction:now(),message:'',messageAt:0,personality:'curious',species:'pip',v2:{version:2},v3:{version:3,best:{}},v4:{version:4,days:1,lastDay:'',streak:0,bestStreak:0,cnt:{},ach:{},q:null,earned:0,expd:null,gen:1,hall:[],legends:[],snow:true,xg:{},xmasMode:'auto',outfit:{head:'',face:'',neck:''}}});
 
 function load(){
  let s=null;try{s=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){}
@@ -420,7 +423,7 @@ function load(){
  st.v4=Object.assign({},d.v4,s.v4||{},{version:4});
  if(!st.v4.cnt||typeof st.v4.cnt!=='object')st.v4.cnt={};
  if(!st.v4.ach||typeof st.v4.ach!=='object')st.v4.ach={};
- if(!Array.isArray(st.v4.hall))st.v4.hall=[];if(!Array.isArray(st.v4.legends))st.v4.legends=[];if(!st.v4.xg||typeof st.v4.xg!=='object')st.v4.xg={};
+ if(!Array.isArray(st.v4.hall))st.v4.hall=[];if(!Array.isArray(st.v4.legends))st.v4.legends=[];if(!st.v4.xg||typeof st.v4.xg!=='object')st.v4.xg={};if(['auto','on','off'].indexOf(st.v4.xmasMode)<0)st.v4.xmasMode='auto';if(!st.v4.outfit||typeof st.v4.outfit!=='object')st.v4.outfit={};['head','face','neck'].forEach(k=>{if(typeof st.v4.outfit[k]!=='string')st.v4.outfit[k]=''});
  if(!s.v4){st.v4.days=Math.max(1,Math.min(7,Math.floor((Date.now()-(st.createdAt||Date.now()))/86400000)+1));st.v4.earned=(st.players||[]).reduce((a,p)=>a+(p.stars||0),0)}
  return st;
 }
@@ -478,11 +481,12 @@ function creatureSVG(o){
  else if(m==='hungry'||m==='cuddle'||m==='tired')mouth='M103 114q9-9 18 0';
  else if(m==='joy')mouth='M97 104q15 23 30 0';
  const crown=st===3?`<g transform="translate(${(d.crown||[0,0])[0]} ${(d.crown||[0,0])[1]})"><path d="M94 54L99 33L110 46L121 33L126 54Z" fill="#f8d56b" stroke="#c9a23c" stroke-width="3" stroke-linejoin="round"/><circle cx="110" cy="40" r="3" fill="#f59c9c"/></g>`:'';
+ const OF=o.outfit!==undefined?o.outfit:(o.species?{}:((state.v4&&state.v4.outfit)||{})),op=outfitParts(OF,d,f);
  const brows=st>=2?`<path d="M72 74q8-6 18-2M132 72q10-4 18 2" stroke="${ey.line}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>`:'';
  const face=`<g transform="translate(${f.dx} ${f.dy}) translate(110 95) scale(${f.s}) translate(-110 -95)"><g class="lookg">${brows}<circle cx="70" cy="103" r="10" fill="#e99b9e" opacity=".55"/><circle cx="151" cy="103" r="10" fill="#e99b9e" opacity=".55"/>${eyes}<g class="mouthg"><path d="${mouth}" stroke="${ink}" stroke-width="4" stroke-linecap="round" fill="none"/></g><path d="M92 62Q108 50 126 62" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".35" fill="none"/></g></g>`;
  const dirt=dirty?'<circle cx="72" cy="128" r="4" fill="#9b8466" opacity=".55"/><circle cx="148" cy="124" r="5" fill="#9b8466" opacity=".55"/><circle cx="118" cy="140" r="3.5" fill="#9b8466" opacity=".55"/>':'';
  const zzz=sl?'<g class="zzz"><text x="176" y="50" font-size="22" font-weight="800" fill="#6a8c7a">z</text><text x="192" y="32" font-size="16" font-weight="800" fill="#6a8c7a">z</text></g>':'';
- return `<svg class="pv" viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">${raw>=4?AURA:''}<g transform="translate(110 153) scale(${sc}) translate(-110 -153)"><ellipse cx="110" cy="157" rx="64" ry="12" fill="#789e85" opacity=".24"/><g class="mb">${d.behind||''}</g>${d.body}${d.marks||''}${d.front||''}${crown}${face}${dirt}${zzz}</g></svg>`;
+ return `<svg class="pv" viewBox="0 0 220 180" xmlns="http://www.w3.org/2000/svg">${raw>=4?AURA:''}<g transform="translate(110 153) scale(${sc}) translate(-110 -153)"><ellipse cx="110" cy="157" rx="64" ry="12" fill="#789e85" opacity=".24"/><g class="mb">${d.behind||''}</g>${d.body}${d.marks||''}${d.front||''}${op.neck}${OF.head?'':crown}${face}${op.face}${op.hat}${dirt}${zzz}</g></svg>`;
 }
 function eggSVG(){return '<svg viewBox="0 0 120 140"><g class="egg"><path d="M60 8C28 8 14 62 14 88c0 28 20 46 46 46s46-18 46-46C106 62 92 8 60 8Z" fill="#fff4d6" stroke="#c9b77a" stroke-width="4"/><circle cx="42" cy="70" r="8" fill="#f5c86a"/><circle cx="78" cy="88" r="10" fill="#b8e8d4"/></g></svg>'}
 
@@ -528,7 +532,7 @@ function render(){
  $('growLabel').textContent='✨ '+stageName();
  $('diary').innerHTML=state.diary.map(e=>`<p>${esc(e.text)} <span class="notice">· ${new Date(e.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></p>`).join('');
  renderRoomSummary();renderTeam();renderToday();renderGoals();
- setVal('snowSel',state.v4.snow===false?'0':'1');setVal('rename',state.name);setVal('speciesSel',state.species);setVal('rn0',state.players[0].name);setVal('rn1',state.players[1].name);
+ setVal('xmasSel',state.v4.xmasMode||'auto');setVal('snowSel',state.v4.snow===false?'0':'1');setVal('rename',state.name);setVal('speciesSel',state.species);setVal('rn0',state.players[0].name);setVal('rn1',state.players[1].name);
  $('ageLabel').textContent=ageDays()+(ageDays()===1?' Tag':' Tage');$('stageLabel').textContent=stageName();
  save();
 }
@@ -966,6 +970,7 @@ document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
  btn.classList.add('active');$(btn.dataset.tab+'Panel').classList.add('active');
 }));
+$('xmasSel').addEventListener('change',()=>{state.v4.xmasMode=$('xmasSel').value;save();render();toast($('xmasSel').value==='off'?'Weihnachten ist aus.':$('xmasSel').value==='on'?'🎄 Weihnachten ist immer an!':'Weihnachten: automatisch')});
 $('snowSel').addEventListener('change',()=>{state.v4.snow=$('snowSel').value==='1';render()});
 $('newRound').addEventListener('click',()=>{
  if(!state.hatched||state.stage<3){toast('Die neue Runde gibt es ab der Stufe „Weiser Freund“.');return}
@@ -975,6 +980,7 @@ $('newRound').addEventListener('click',()=>{
 });
 $('editBtn').addEventListener('click',()=>openRoomEdit());
 $('roomOpen').addEventListener('click',()=>openRoomEdit());
+$('wardOpen').addEventListener('click',()=>openWardrobe());
 window.addEventListener('resize',()=>{fitRoom();syncBed()});
 $('hatchBtn').addEventListener('click',()=>{
  state.hatched=true;state.personality=chosenPersonality;state.species=chosenSpecies;state.createdAt=now();state.lastAt=now();state.exp+=3;

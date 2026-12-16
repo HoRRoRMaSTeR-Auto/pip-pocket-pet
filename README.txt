@@ -1,6 +1,13 @@
-PIP POCKET PET V4.1 – KOSTENLOS, OFFLINE, ERWEITERBAR
+PIP POCKET PET V4.2 – KOSTENLOS, OFFLINE, ERWEITERBAR
 
-WAS IST NEU IN V4.1: WEIHNACHTEN UND NEUE RUNDE
+WAS IST NEU IN V4.2: WEIHNACHTSSCHALTER, WEIHNACHTSMÖBEL UND OUTFITS
+- Schalter im Tab Setup ("🎄 Weihnachten"): Automatisch (1. Dezember bis 6. Januar), Immer an oder Aus. Damit kann man Weihnachten auch im Sommer anschalten oder früher ausschalten. Die Bescherung bleibt an die echten Tage 24. bis 26. Dezember gebunden.
+- Weihnachtsmöbel (Zimmer gestalten, Tab "🎄 Fest"): Weihnachtsbaum, Adventskranz, Geschenkestapel, Schneemann, Schlitten, Lebkuchenhaus-Bett, Türkranz, Weihnachtsstrümpfe, Zuckerteppich, Eiszapfen-Lichterkette, Strohsterne, dazu die Wände Winterwald und Lebkuchen-Tapete und der Schneeboden. Bäume und Lichterketten leuchten, die Kerzen am Adventskranz flackern.
+- Kaufen kann man Weihnachtssachen nur, wenn Weihnachten an ist. Was gekauft wurde, gehört für immer und kann auch außerhalb der Saison benutzt werden. Das Tab "Fest" bleibt dann sichtbar, solange etwas davon gekauft wurde.
+- Kleiderschrank (Tab Zimmer, "👕 Kleiderschrank"): 10 Outfits für Pip, die auf alle 8 Tierarten passen. Kopf: Nikolausmütze, Elfenmütze, Rentiergeweih, Engelsring, Tannenhütchen. Gesicht: Rudolph-Nase, Weihnachtsbart. Hals: Weihnachtsschal, Glöckchenband, Schleife. Je ein Teil pro Rubrik kann gleichzeitig getragen werden. Mit Hut verschwindet die Krone der höchsten Stufe.
+- Neue Outfits oder Möbel lassen sich in xmasdeco.js ergänzen (Anleitung am Dateianfang).
+
+WAS KAM IN V4.1 DAZU: WEIHNACHTEN UND NEUE RUNDE
 - Weihnachtszeit (1. Dezember bis 6. Januar, jedes Jahr wieder): Schnee im Zimmer (im Tab Setup abschaltbar), eine blinkende Lichterkette oben, weihnachtliche Sprüche von Pip und ein Zähler "noch X Mal schlafen".
 - Neues Minispiel "Plätzchen verzieren" (nur in der Weihnachtszeit, drei Stufen): Nach Bestellung Zuckerguss wählen und Verzierungen auf die Plätzchen setzen. Auf Mittel und Schwer verschwindet die Bestellung nach wenigen Sekunden, man muss sie sich merken.
 - Bescherung am 24., 25. und 26. Dezember: Pip schenkt jedem Kind 25 Sterne und einen Weihnachtsschatz.

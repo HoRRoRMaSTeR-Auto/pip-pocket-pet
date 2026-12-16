@@ -2,7 +2,9 @@
    Nutzt room.js (Katalog, Zeichnen) und die globalen Dinge der App (state, render, toast, log, creatureSVG ...).
    Bedienung: Teil antippen = auswählen, ziehen = verschieben. Unten: Stil, Möbel, Licht, Deko, Zeug. */
 (function () {
-  const TABS = [['style', '🎨', 'Stil'], ['furn', '🏠', 'Möbel'], ['light', '💡', 'Licht'], ['deco', '⭐', 'Deko'], ['small', '🎈', 'Zeug']];
+  const TABS0 = [['style', '🎨', 'Stil'], ['furn', '🏠', 'Möbel'], ['light', '💡', 'Licht'], ['deco', '⭐', 'Deko'], ['small', '🎈', 'Zeug']];
+  const xmOwned = () => Object.keys(FURN).concat(Object.keys(WALLS), Object.keys(FLOORS)).some(k => catalogDef(k).xm && state.owned.indexOf(k) >= 0);
+  const tabs = () => xmas() || xmOwned() ? TABS0.concat([['xmas', '🎄', 'Fest']]) : TABS0;
   const TODS = [[null, 'Jetzt'], ['day', '☀️ Tag'], ['dusk', '🌇 Abend'], ['night', '🌙 Nacht']];
   const MODES = [['auto', 'Auto'], ['on', 'An'], ['off', 'Aus']];
   const MAX_ITEMS = 40;
@@ -160,16 +162,16 @@
   function tile(k, kind, on) {
     const d = catalogDef(k), owned = isOwned(k), lock = !isUnlocked(k), canBuy = !lock && (owned || state.stars >= d.price);
     let thumb = kind === 'wall' ? wallThumb(k) : kind === 'floor' ? floorThumb(k) : pieceThumb(k, tod());
-    const pr = on ? '✓ ' + (kind === 'piece' ? 'im Zimmer' : 'gewählt') : lock ? (d.trophy ? '🏆 Erfolg' : '🔒 Tag ' + unlockDay(k)) : owned ? (d.price === 0 ? 'gratis' : 'gehört euch') : '⭐ ' + d.price + (dayNo() - unlockDay(k) <= 1 && unlockDay(k) > 1 ? ' · NEU' : '');
+    const pr = on ? '✓ ' + (kind === 'piece' ? 'im Zimmer' : 'gewählt') : lock ? (d.trophy ? '🏆 Erfolg' : d.xm ? '🎄 Weihnachtszeit' : '🔒 Tag ' + unlockDay(k)) : owned ? (d.price === 0 ? 'gratis' : 'gehört euch') : '⭐ ' + d.price + (dayNo() - unlockDay(k) <= 1 && unlockDay(k) > 1 ? ' · NEU' : '');
     return '<button type="button" class="edtile' + (on ? ' on' : '') + (canBuy ? '' : ' off') + (lock ? ' lock' : '') + '" data-k="' + k + '" data-kind="' + kind + '">' + thumb + '<span class="nm">' + esc(d.name) + '</span><span class="pr">' + pr + '</span></button>';
   }
   function section(title, tiles) { return tiles ? '<h4>' + title + '</h4><div class="edgrid">' + tiles + '</div>' : '' }
-  function piecesOf(cat) { const H = state.home; return Object.keys(FURN).filter(k => FURN[k].cat === cat).map(k => tile(k, 'piece', H.items.some(i => i.k === k))).join('') }
+  function piecesOf(cat) { const H = state.home; return Object.keys(FURN).filter(k => FURN[k].cat === cat && !FURN[k].xm).map(k => tile(k, 'piece', H.items.some(i => i.k === k))).join('') }
   function drawBody() {
     const H = state.home; let h = '';
     if (E.tab === 'style') {
-      h += section('Wandfarbe und Tapete', Object.keys(WALLS).map(k => tile(k, 'wall', H.wall === k)).join(''));
-      h += section('Fußboden', Object.keys(FLOORS).map(k => tile(k, 'floor', H.floor === k)).join(''));
+      h += section('Wandfarbe und Tapete', Object.keys(WALLS).filter(k => !WALLS[k].xm).map(k => tile(k, 'wall', H.wall === k)).join(''));
+      h += section('Fußboden', Object.keys(FLOORS).filter(k => !FLOORS[k].xm).map(k => tile(k, 'floor', H.floor === k)).join(''));
       EDCATS.style.forEach(c => { h += section(c[1], piecesOf(c[0])) });
     } else if (E.tab === 'light') {
       h += '<h4>Licht im Zimmer</h4><div class="edrow">' + MODES.map(m => '<button type="button" class="edchip' + (H.light.mode === m[0] ? ' on' : '') + '" data-mode="' + m[0] + '">' + m[1] + '</button>').join('') + '</div>';
@@ -181,6 +183,13 @@
       const ks = Object.keys(ITEMS).filter(k => ITEMS[k].price || state.owned.indexOf(k) >= 0);
       h += section('Kleine Schätze', ks.map(k => { const d = catalogDef(k), owned = isOwned(k), on = H.items.some(i => i.k === k), lock = !isUnlocked(k), canBuy = !lock && (owned || state.stars >= d.price); return '<button type="button" class="edtile' + (on ? ' on' : '') + (canBuy ? '' : ' off') + '" data-k="' + k + '" data-kind="piece"><span class="em">' + ITEMS[k].e + '</span><span class="nm">' + esc(d.name) + '</span><span class="pr">' + (on ? '✓ im Zimmer' : lock ? '🔒 Tag ' + unlockDay(k) : owned ? 'gehört euch' : '⭐ ' + d.price) + '</span></button>' }).join(''));
       h += '<p class="notice">Pip findet manchmal neue Schätze. Die könnt ihr hier im Zimmer verteilen.</p>';
+    } else if (E.tab === 'xmas') {
+      const xf = l => Object.keys(FURN).filter(k => FURN[k].xm && l(FURN[k])).map(k => tile(k, 'piece', H.items.some(i => i.k === k))).join('');
+      h += section('Möbel und Figuren', xf(d => d.layer === 'floor'));
+      h += section('Deko', xf(d => d.layer !== 'floor'));
+      h += section('Weihnachtswände', Object.keys(WALLS).filter(k => WALLS[k].xm).map(k => tile(k, 'wall', H.wall === k)).join(''));
+      h += section('Weihnachtsböden', Object.keys(FLOORS).filter(k => FLOORS[k].xm).map(k => tile(k, 'floor', H.floor === k)).join(''));
+      h += '<p class="notice">' + (xmas() ? '🎄 Weihnachtssachen gibt es nur in der Weihnachtszeit. Was ihr kauft, gehört euch für immer. Neue Kleidung für Pip findet ihr im Kleiderschrank.' : 'Gerade ist keine Weihnachtszeit. Was ihr schon gekauft habt, könnt ihr weiter benutzen.') + '</p>';
     } else {
       EDCATS[E.tab].forEach(c => { h += section(c[1], piecesOf(c[0])) });
     }
@@ -190,7 +199,7 @@
     if (!root) return;
     $e('edStars').textContent = '⭐ ' + state.stars;
     $e('edPrev').innerHTML = TODS.map(t => '<button type="button" class="edchip' + (E.tod === t[0] ? ' on' : '') + '" data-tod="' + (t[0] || '') + '">' + t[1] + '</button>').join('') + '<button type="button" class="edchip' + (E.sleep ? ' on' : '') + '" data-sleep="1">😴 Schlaf</button>';
-    $e('edTabs').innerHTML = TABS.map(t => '<button type="button" class="tab' + (E.tab === t[0] ? ' active' : '') + '" data-tab="' + t[0] + '"><span>' + t[1] + '</span>' + t[2] + '</button>').join('');
+    $e('edTabs').innerHTML = tabs().map(t => '<button type="button" class="tab' + (E.tab === t[0] ? ' active' : '') + '" data-tab="' + t[0] + '"><span>' + t[1] + '</span>' + t[2] + '</button>').join('');
     drawRoom(); drawPip(); drawSel(); drawBar();
     if (!light) drawBody();
   }
@@ -201,7 +210,7 @@
   function acquire(k) {
     if (isOwned(k)) return true;
     const d = catalogDef(k);
-    if (!isUnlocked(k)) { toast(d.trophy ? 'Diese Trophäe bekommt ihr für einen Erfolg (Tab Ziele).' : '🔒 Das gibt es ab Spieltag ' + unlockDay(k) + '. Noch ' + (unlockDay(k) - dayNo()) + ' Tag(e)!'); return false }
+    if (!isUnlocked(k)) { toast(d.trophy ? 'Diese Trophäe bekommt ihr für einen Erfolg (Tab Ziele).' : (d.xm ? '🎄 Das gibt es nur in der Weihnachtszeit.' : '🔒 Das gibt es ab Spieltag ' + unlockDay(k) + '. Noch ' + (unlockDay(k) - dayNo()) + ' Tag(e)!')); return false }
     if (state.stars < d.price) { toast('Dafür fehlen noch ' + (d.price - state.stars) + ' ⭐ – spielt ein Minispiel!'); return false }
     state.stars -= d.price; state.owned.push(k); log(kid() + ' hat „' + d.name + '“ gekauft.'); toast('Gekauft: ' + d.name + ' 🎉');
     return true;
