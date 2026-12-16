@@ -140,12 +140,13 @@ function outfitOwned(k) { return state.owned.indexOf(k) >= 0 }
     OUTFIT_SLOTS.forEach(sl => {
       const worn = state.v4.outfit[sl[0]] || '';
       h += '<h4>' + sl[1] + '</h4><div class="wdgrid"><button type="button" class="wdtile' + (worn ? '' : ' on') + '" data-slot="' + sl[0] + '" data-o=""><span class="none">🚫</span><span class="nm">Nichts</span></button>';
-      Object.keys(OUTFITS).filter(k => OUTFITS[k].slot === sl[0]).forEach(k => {
+      Object.keys(OUTFITS).filter(k => OUTFITS[k].slot === sl[0] && xmasShown(k)).forEach(k => {
         const O = OUTFITS[k], own = outfitOwned(k), lock = !own && !xmas(), on = worn === k;
-        h += '<button type="button" class="wdtile' + (on ? ' on' : '') + (lock || (!own && state.stars < O.price) ? ' off' : '') + '" data-slot="' + sl[0] + '" data-o="' + k + '">' + mini(sl[0], k) + '<span class="nm">' + esc(O.name) + '</span><span class="pr">' + (on ? '✓ an' : own ? 'anziehen' : lock ? '🎄 nur zur Weihnachtszeit' : '⭐ ' + O.price) + '</span></button>';
+        h += '<button type="button" class="wdtile' + (on ? ' on' : '') + (lock || (!own && state.stars < O.price) ? ' off' : '') + '" data-slot="' + sl[0] + '" data-o="' + k + '">' + mini(sl[0], k) + '<span class="nm">' + esc(O.name) + '</span><span class="pr">' + (on ? '✓ an' : own ? 'anziehen' : lock ? '🎄 nur zur Weihnachtszeit' : '⭐ ' + O.price + (xmasNewToday(k) ? ' · NEU' : '')) + '</span></button>';
       });
       h += '</div>';
     });
+    const hid = xmasHidden(); if (hid && xmas()) h += '<p class="notice" style="margin-top:14px">🎁 Noch Überraschungen unterwegs: Jeden Tag, an dem ihr Pip besucht, kommt etwas Neues dazu!</p>';
     $('wdBody').innerHTML = h;
   }
   function onTap(e) {

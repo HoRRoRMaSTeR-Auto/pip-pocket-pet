@@ -400,7 +400,7 @@ const PERSONALITIES={
 const defaults=()=>({name:'Pip',hatched:false,createdAt:now(),lastAt:now(),stats:{hunger:78,happiness:78,energy:80,clean:85},sleeping:false,stage:0,exp:0,
  diary:[{at:now(),text:'Ein Ei ist aufgetaucht. Wer schlüpft wohl daraus?'}],owned:[],room:[],home:defaultHome(),stars:0,teamGifts:0,
  players:[{name:'Kind 1',actions:0,stars:0,games:0},{name:'Kind 2',actions:0,stars:0,games:0}],
- day:{key:'',did:[false,false],bonus:false},lastGiftDay:'',lastInteraction:now(),message:'',messageAt:0,personality:'curious',species:'pip',v2:{version:2},v3:{version:3,best:{}},v4:{version:4,days:1,lastDay:'',streak:0,bestStreak:0,cnt:{},ach:{},q:null,earned:0,expd:null,gen:1,hall:[],legends:[],snow:true,xg:{},xmasMode:'auto',outfit:{head:'',face:'',neck:''}}});
+ day:{key:'',did:[false,false],bonus:false},lastGiftDay:'',lastInteraction:now(),message:'',messageAt:0,personality:'curious',species:'pip',v2:{version:2},v3:{version:3,best:{}},v4:{version:4,days:1,lastDay:'',streak:0,bestStreak:0,cnt:{},ach:{},q:null,earned:0,expd:null,gen:1,hall:[],legends:[],snow:true,xg:{},xmasMode:'auto',xd:{n:0,last:'',seen:0},outfit:{head:'',face:'',neck:''}}});
 
 function load(){
  let s=null;try{s=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){}
@@ -423,7 +423,7 @@ function load(){
  st.v4=Object.assign({},d.v4,s.v4||{},{version:4});
  if(!st.v4.cnt||typeof st.v4.cnt!=='object')st.v4.cnt={};
  if(!st.v4.ach||typeof st.v4.ach!=='object')st.v4.ach={};
- if(!Array.isArray(st.v4.hall))st.v4.hall=[];if(!Array.isArray(st.v4.legends))st.v4.legends=[];if(!st.v4.xg||typeof st.v4.xg!=='object')st.v4.xg={};if(['auto','on','off'].indexOf(st.v4.xmasMode)<0)st.v4.xmasMode='auto';if(!st.v4.outfit||typeof st.v4.outfit!=='object')st.v4.outfit={};['head','face','neck'].forEach(k=>{if(typeof st.v4.outfit[k]!=='string')st.v4.outfit[k]=''});
+ if(!Array.isArray(st.v4.hall))st.v4.hall=[];if(!Array.isArray(st.v4.legends))st.v4.legends=[];if(!st.v4.xg||typeof st.v4.xg!=='object')st.v4.xg={};if(!st.v4.xd||typeof st.v4.xd!=='object')st.v4.xd={};st.v4.xd.n=Number(st.v4.xd.n)||0;st.v4.xd.seen=Number(st.v4.xd.seen)||0;if(typeof st.v4.xd.last!=='string')st.v4.xd.last='';if(['auto','on','off'].indexOf(st.v4.xmasMode)<0)st.v4.xmasMode='auto';if(!st.v4.outfit||typeof st.v4.outfit!=='object')st.v4.outfit={};['head','face','neck'].forEach(k=>{if(typeof st.v4.outfit[k]!=='string')st.v4.outfit[k]=''});
  if(!s.v4){st.v4.days=Math.max(1,Math.min(7,Math.floor((Date.now()-(st.createdAt||Date.now()))/86400000)+1));st.v4.earned=(st.players||[]).reduce((a,p)=>a+(p.stars||0),0)}
  return st;
 }
@@ -589,7 +589,7 @@ function addItem(id){
  if(smalls.length<6&&!H.items.some(i=>i.k===id))H.items.push({k:id,x:SMALL_XS[smalls.length%6],y:196});
 }
 function giveItem(){
- const pool=Object.keys(ITEMS).filter(id=>ITEMS[id].find&&state.owned.indexOf(id)<0&&(ITEMS[id].fd||1)<=dayNo()&&(!ITEMS[id].xm||xmas()));
+ const pool=Object.keys(ITEMS).filter(id=>ITEMS[id].find&&state.owned.indexOf(id)<0&&(ITEMS[id].fd||1)<=dayNo()&&(!ITEMS[id].xm||(xmas()&&xmasReached(id))));
  if(!pool.length){addStars(3);return null}
  const xp=pool.filter(i=>ITEMS[i].xm),id=(xp.length&&Math.random()<.6)?pick(xp):pick(pool);addItem(id);return id;
 }
@@ -776,11 +776,11 @@ function gameMenu(){
 }
 function levelMenu(key){
  stopGame();const g=GAMES[key];
- ov(`<h2>${g.icon} ${g.name}</h2><p class="notice">${g.desc} Wähle die Schwierigkeit.</p><div class="gamecards">${LEVELS.map((l,i)=>!levelOpen(i)?`<div class="gamecard locked"><b>🔒 ${l.n}</b>Gibt es ab Spieltag ${LEVEL_DAY[i]}.</div>`:`<button class="gamecard" data-game="${key}" data-level="${i}"><b>${l.icon} ${l.n} · bis ${l.max} ⭐</b>${LEVEL_TEXT[key][i]}<span class="rec">Rekord: ${best(key,i)?best(key,i)+' ⭐':'noch keiner'}</span></button>`).join('')}</div><button class="bigbtn" data-back="1">Zurück</button>`);
+ ov(`<h2>${g.icon} ${g.name}</h2><p class="notice">${g.desc} Wähle die Schwierigkeit.</p><div class="gamecards">${LEVELS.map((l,i)=>!levelOpen(i,key)?`<div class="gamecard locked"><b>🔒 ${l.n}</b>Gibt es ab ${key==='cookie'?'Weihnachtstag '+XM_LEVEL_DAY[i]:'Spieltag '+LEVEL_DAY[i]}.</div>`:`<button class="gamecard" data-game="${key}" data-level="${i}"><b>${l.icon} ${l.n} · bis ${l.max} ⭐</b>${LEVEL_TEXT[key][i]}<span class="rec">Rekord: ${best(key,i)?best(key,i)+' ⭐':'noch keiner'}</span></button>`).join('')}</div><button class="bigbtn" data-back="1">Zurück</button>`);
 }
 function startGame(key,level){
  stopGame();level=Number(level)||0;
- if(!gameOpen(key)||!levelOpen(level)){gameMenu();return}
+ if(!gameOpen(key)||!levelOpen(level,key)){gameMenu();return}
  if(state.stats.energy<12){ov(`<div class="result"><h2>Pip ist zu müde 😪</h2><p>Lasst Pip ein bisschen schlafen.</p><button class="bigbtn" data-back="1">Zurück</button></div>`);return}
  ({memory,bugs,math,echo,cookie})[key](level);
 }
@@ -970,7 +970,7 @@ document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
  btn.classList.add('active');$(btn.dataset.tab+'Panel').classList.add('active');
 }));
-$('xmasSel').addEventListener('change',()=>{state.v4.xmasMode=$('xmasSel').value;save();render();toast($('xmasSel').value==='off'?'Weihnachten ist aus.':$('xmasSel').value==='on'?'🎄 Weihnachten ist immer an!':'Weihnachten: automatisch')});
+$('xmasSel').addEventListener('change',()=>{state.v4.xmasMode=$('xmasSel').value;save();render();xmasChecks();toast($('xmasSel').value==='off'?'Weihnachten ist aus.':$('xmasSel').value==='on'?'🎄 Weihnachten ist immer an!':'Weihnachten: automatisch')});
 $('snowSel').addEventListener('change',()=>{state.v4.snow=$('snowSel').value==='1';render()});
 $('newRound').addEventListener('click',()=>{
  if(!state.hatched||state.stage<3){toast('Die neue Runde gibt es ab der Stufe „Weiser Freund“.');return}
@@ -1017,8 +1017,8 @@ $('reset').addEventListener('click',()=>{
 });
 
 /* Start */
-xmasInit();initHatchForm();applyTime();checkGrowth();render();setTimeout(checkXmasGift,1500);idleT=setTimeout(idleTick,2500);
-setInterval(()=>{if(!$('overlay').classList.contains('show')){applyTime();render();checkXmasGift()}},60000);
+xmasInit();initHatchForm();applyTime();checkGrowth();render();setTimeout(xmasChecks,1500);idleT=setTimeout(idleTick,2500);
+setInterval(()=>{if(!$('overlay').classList.contains('show')){applyTime();render();xmasChecks()}},60000);
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 </script>
 <script src="roomedit.js"></script>

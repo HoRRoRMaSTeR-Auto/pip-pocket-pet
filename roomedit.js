@@ -162,7 +162,7 @@
   function tile(k, kind, on) {
     const d = catalogDef(k), owned = isOwned(k), lock = !isUnlocked(k), canBuy = !lock && (owned || state.stars >= d.price);
     let thumb = kind === 'wall' ? wallThumb(k) : kind === 'floor' ? floorThumb(k) : pieceThumb(k, tod());
-    const pr = on ? '✓ ' + (kind === 'piece' ? 'im Zimmer' : 'gewählt') : lock ? (d.trophy ? '🏆 Erfolg' : d.xm ? '🎄 Weihnachtszeit' : '🔒 Tag ' + unlockDay(k)) : owned ? (d.price === 0 ? 'gratis' : 'gehört euch') : '⭐ ' + d.price + (dayNo() - unlockDay(k) <= 1 && unlockDay(k) > 1 ? ' · NEU' : '');
+    const pr = on ? '✓ ' + (kind === 'piece' ? 'im Zimmer' : 'gewählt') : lock ? (d.trophy ? '🏆 Erfolg' : d.xm ? '🎄 Weihnachtszeit' : '🔒 Tag ' + unlockDay(k)) : owned ? (d.price === 0 ? 'gratis' : 'gehört euch') : '⭐ ' + d.price + (d.xm ? (xmasNewToday(k) ? ' · NEU' : '') : (dayNo() - unlockDay(k) <= 1 && unlockDay(k) > 1 ? ' · NEU' : ''));
     return '<button type="button" class="edtile' + (on ? ' on' : '') + (canBuy ? '' : ' off') + (lock ? ' lock' : '') + '" data-k="' + k + '" data-kind="' + kind + '">' + thumb + '<span class="nm">' + esc(d.name) + '</span><span class="pr">' + pr + '</span></button>';
   }
   function section(title, tiles) { return tiles ? '<h4>' + title + '</h4><div class="edgrid">' + tiles + '</div>' : '' }
@@ -184,11 +184,13 @@
       h += section('Kleine Schätze', ks.map(k => { const d = catalogDef(k), owned = isOwned(k), on = H.items.some(i => i.k === k), lock = !isUnlocked(k), canBuy = !lock && (owned || state.stars >= d.price); return '<button type="button" class="edtile' + (on ? ' on' : '') + (canBuy ? '' : ' off') + '" data-k="' + k + '" data-kind="piece"><span class="em">' + ITEMS[k].e + '</span><span class="nm">' + esc(d.name) + '</span><span class="pr">' + (on ? '✓ im Zimmer' : lock ? '🔒 Tag ' + unlockDay(k) : owned ? 'gehört euch' : '⭐ ' + d.price) + '</span></button>' }).join(''));
       h += '<p class="notice">Pip findet manchmal neue Schätze. Die könnt ihr hier im Zimmer verteilen.</p>';
     } else if (E.tab === 'xmas') {
-      const xf = l => Object.keys(FURN).filter(k => FURN[k].xm && l(FURN[k])).map(k => tile(k, 'piece', H.items.some(i => i.k === k))).join('');
+      const xf = l => Object.keys(FURN).filter(k => FURN[k].xm && xmasShown(k) && l(FURN[k])).map(k => tile(k, 'piece', H.items.some(i => i.k === k))).join('');
       h += section('Möbel und Figuren', xf(d => d.layer === 'floor'));
       h += section('Deko', xf(d => d.layer !== 'floor'));
-      h += section('Weihnachtswände', Object.keys(WALLS).filter(k => WALLS[k].xm).map(k => tile(k, 'wall', H.wall === k)).join(''));
-      h += section('Weihnachtsböden', Object.keys(FLOORS).filter(k => FLOORS[k].xm).map(k => tile(k, 'floor', H.floor === k)).join(''));
+      h += section('Weihnachtswände', Object.keys(WALLS).filter(k => WALLS[k].xm && xmasShown(k)).map(k => tile(k, 'wall', H.wall === k)).join(''));
+      h += section('Weihnachtsböden', Object.keys(FLOORS).filter(k => FLOORS[k].xm && xmasShown(k)).map(k => tile(k, 'floor', H.floor === k)).join(''));
+      const hid = xmasHidden();
+      if (hid && xmas()) h += '<p class="notice">🎁 Noch ' + hid + ' Überraschungen warten. Jeden Tag, an dem ihr Pip besucht, kommt etwas Neues dazu!</p>';
       h += '<p class="notice">' + (xmas() ? '🎄 Weihnachtssachen gibt es nur in der Weihnachtszeit. Was ihr kauft, gehört euch für immer. Neue Kleidung für Pip findet ihr im Kleiderschrank.' : 'Gerade ist keine Weihnachtszeit. Was ihr schon gekauft habt, könnt ihr weiter benutzen.') + '</p>';
     } else {
       EDCATS[E.tab].forEach(c => { h += section(c[1], piecesOf(c[0])) });

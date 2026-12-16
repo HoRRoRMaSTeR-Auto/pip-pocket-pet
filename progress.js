@@ -77,8 +77,8 @@ const EXTRA_FINDS = {
 /* ---------- Spieltage ---------- */
 function dayNo() { return (state.v4 && state.v4.days) || 1 }
 function unlockDay(k) { const d = catalogDef(k); if (d && d.xm) return 1; return (d && d.price === 0 && !d.trophy) ? 1 : (UNLOCK[k] || 1) }
-function isUnlocked(k) { const d = catalogDef(k); if (!d) return false; if (d.trophy) return state.owned.indexOf(k) >= 0; if (d.xm) return isOwned(k) || xmas(); return isOwned(k) || dayNo() >= unlockDay(k) }
-const levelOpen = i => dayNo() >= LEVEL_DAY[i];
+function isUnlocked(k) { const d = catalogDef(k); if (!d) return false; if (d.trophy) return state.owned.indexOf(k) >= 0; if (d.xm) return isOwned(k) || (xmas() && xmasReached(k)); return isOwned(k) || dayNo() >= unlockDay(k) }
+const levelOpen = (i, key) => key === 'cookie' ? xmasLevelOpen(i) : dayNo() >= LEVEL_DAY[i];
 const gameOpen = k => k === 'cookie' ? xmas() : dayNo() >= (GAME_DAY[k] || 1);
 function parseDay(k) { const p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]) }
 function addStars(n) { state.stars += n; state.v4.earned += n }

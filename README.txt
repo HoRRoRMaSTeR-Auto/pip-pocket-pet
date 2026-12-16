@@ -1,6 +1,12 @@
-PIP POCKET PET V4.2 – KOSTENLOS, OFFLINE, ERWEITERBAR
+PIP POCKET PET V4.3 – KOSTENLOS, OFFLINE, ERWEITERBAR
 
-WAS IST NEU IN V4.2: WEIHNACHTSSCHALTER, WEIHNACHTSMÖBEL UND OUTFITS
+WAS IST NEU IN V4.3: WEIHNACHTEN BAUT SICH NACH UND NACH AUF
+- Weihnachtstage: Jeden Tag, an dem die App geöffnet wird (solange Weihnachten an ist), kommt ein neuer Weihnachtstag dazu. Pro Tag gibt es 1 bis 5 neue Sachen: Möbel, Wände, Outfits, Fundstücke und die Plätzchen-Stufen. Nach 11 Tagen ist alles da (Tag 1: Weihnachtsbaum und Nikolausmütze, Tag 11: Lebkuchenhaus).
+- Beim ersten Öffnen am Tag erscheint die Meldung "Weihnachtstag N – Neu heute" mit den neuen Sachen. Noch nicht freigeschaltete Sachen sind unsichtbar, im Zimmer-Tab "Fest" und im Kleiderschrank steht nur, wie viele Überraschungen noch kommen.
+- Plätzchen verzieren: Stufe Leicht ab Weihnachtstag 1, Mittel ab Tag 4, Schwer ab Tag 8. Weihnachtsschätze (Fundstücke) werden ebenfalls nach und nach findbar.
+- Was schon gekauft wurde, bleibt immer sichtbar. Der Plan steht oben in xmas.js (XM_PLAN, XM_LEVEL_DAY) und lässt sich leicht ändern.
+
+WAS KAM IN V4.2 DAZU: WEIHNACHTSSCHALTER, WEIHNACHTSMÖBEL UND OUTFITS
 - Schalter im Tab Setup ("🎄 Weihnachten"): Automatisch (1. Dezember bis 6. Januar), Immer an oder Aus. Damit kann man Weihnachten auch im Sommer anschalten oder früher ausschalten. Die Bescherung bleibt an die echten Tage 24. bis 26. Dezember gebunden.
 - Weihnachtsmöbel (Zimmer gestalten, Tab "🎄 Fest"): Weihnachtsbaum, Adventskranz, Geschenkestapel, Schneemann, Schlitten, Lebkuchenhaus-Bett, Türkranz, Weihnachtsstrümpfe, Zuckerteppich, Eiszapfen-Lichterkette, Strohsterne, dazu die Wände Winterwald und Lebkuchen-Tapete und der Schneeboden. Bäume und Lichterketten leuchten, die Kerzen am Adventskranz flackern.
 - Kaufen kann man Weihnachtssachen nur, wenn Weihnachten an ist. Was gekauft wurde, gehört für immer und kann auch außerhalb der Saison benutzt werden. Das Tab "Fest" bleibt dann sichtbar, solange etwas davon gekauft wurde.

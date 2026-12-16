@@ -17,6 +17,64 @@ function xmas() {
   return m === 11 || (m === 0 && day <= 6);
 }
 
+/* ---------- Weihnachtstage: die Weihnachtssachen kommen nach und nach ----------
+   Gezählt werden die Tage, an denen die App geöffnet wurde, solange Weihnachten an ist (state.v4.xd.n).
+   Jeder Tag bringt ein paar neue Sachen. Was nicht im Plan steht, gibt es ab Tag 1.
+   Zum Anpassen: XM_PLAN (Tag 1 = erste Zeile) und XM_LEVEL_DAY (Plätzchen-Stufen). */
+const XM_PLAN = [
+  ['f_x_tree', 'o_santa', 'x_cookie', 'x_candy', 'x_fir'],
+  ['f_x_presents', 'o_nose', 'fl_x_snow'],
+  ['f_x_wreath', 'o_scarf', 'x_snowman', 'x_present'],
+  ['f_x_candyrug', 'o_antlers'],
+  ['f_x_stockings', 'o_elf', 'x_tang', 'x_santa'],
+  ['f_x_snowman', 'o_bell', 'w_x_winter'],
+  ['f_x_doorwreath', 'o_beard', 'x_ski', 'x_shoot'],
+  ['f_x_icicles', 'o_halo'],
+  ['f_x_sleigh', 'o_bow', 'x_song'],
+  ['f_x_straw', 'o_treehat', 'w_x_ginger'],
+  ['f_x_bed']
+];
+const XM_LEVEL_DAY = [1, 4, 8];
+const XM_DAY = {}; XM_PLAN.forEach((l, i) => l.forEach(k => { XM_DAY[k] = i + 1 }));
+const XM_LAST = XM_PLAN.length;
+function xmasDay() { const n = (state.v4.xd && state.v4.xd.n) || 0; return xmas() ? Math.max(1, n) : n }
+const xmasReached = k => xmasDay() >= (XM_DAY[k] || 1);
+const xmasShown = k => state.owned.indexOf(k) >= 0 || xmasReached(k);   // sichtbar (gekauft oder schon freigeschaltet)
+const xmasLevelOpen = i => xmasDay() >= XM_LEVEL_DAY[i];
+const xmasNewToday = k => xmasDay() > 1 && xmasDay() === XM_DAY[k];
+const xmasHidden = () => { const all = Object.keys(XM_DAY).filter(k => FURN[k] || WALLS[k] || FLOORS[k] || OUTFITS[k]); return all.filter(k => !xmasShown(k)).length };
+function xmasDayTick() {
+  if (!state.hatched || !xmas()) return;
+  const x = state.v4.xd, k = dayKey(); if (x.last === k) return;
+  if (x.last && parseDay(k) < parseDay(x.last)) return;   // Uhr zurückgestellt
+  x.n++; x.last = k; save();
+}
+function xmasNewNames(n) {
+  const out = [];
+  Object.keys(XM_DAY).forEach(k => {
+    if (XM_DAY[k] !== n) return;
+    if (OUTFITS[k]) out.push('👕 ' + OUTFITS[k].name + ' <small>(Kleiderschrank)</small>');
+    else if (FURN[k]) out.push('🎄 ' + FURN[k].name + ' <small>(Zimmer, Tab Fest)</small>');
+    else if (WALLS[k] || FLOORS[k]) out.push('🎄 ' + catalogDef(k).name + ' <small>(Zimmer, Tab Fest)</small>');
+    else if (ITEMS[k]) out.push(ITEMS[k].e + ' ' + ITEMS[k].n + ' <small>(Pip kann es finden)</small>');
+  });
+  XM_LEVEL_DAY.forEach((d, i) => { if (d === n && i > 0) out.push('🍪 Plätzchen verzieren: Stufe ' + LEVELS[i].n) });
+  return out;
+}
+/* Zeigt einmal pro Weihnachtstag, was neu ist */
+function checkXmasNews() {
+  if (!state.hatched || !xmas() || overlayOpen()) return;
+  const x = state.v4.xd; if (x.seen >= x.n) return;
+  const n = x.n; x.seen = n; save();
+  const names = xmasNewNames(n);
+  log('Weihnachtstag ' + n + ': ' + (names.length ? 'Neu: ' + names.map(t => t.replace(/<[^>]+>/g, '').replace(/^\S+\s/, '')).join(', ') : 'nichts Neues'));
+  const intro = n === 1 ? '<p class="notice">Jeden Tag, an dem ihr Pip besucht, kommt etwas Neues dazu. Lasst euch überraschen!</p>' : '';
+  const outro = n >= XM_LAST ? '<p><b>Jetzt ist alles da. Frohe Weihnachten! 🎄</b></p>' : '<p class="notice">Morgen gibt es wieder etwas Neues.</p>';
+  ov('<div class="result"><h2>🎄 Weihnachtstag ' + n + '</h2>' + intro + (names.length ? '<p>Neu heute:</p><ul class="xmnew">' + names.map(t => '<li>' + t + '</li>').join('') + '</ul>' : '') + outro + '<button class="bigbtn" data-xclose="1">Super!</button></div>');
+  $('ovWho').textContent = '🎄 Neu heute'; queueAnim('tada');
+}
+function xmasChecks() { xmasDayTick(); checkXmasNews(); checkXmasGift() }
+
 /* Weihnachtsschätze: werden nur in der Weihnachtszeit gefunden (xm). Nur Emojis bis Unicode 8. */
 const XMAS_FINDS = {
   x_cookie: { e: '🍪', n: 'Lebkuchen', find: 1, xm: 1 }, x_candy: { e: '🍬', n: 'Zuckerbonbon', find: 1, xm: 1 },
@@ -57,7 +115,7 @@ body.xmas.snowon #snow{display:block}
 .ck-b.sel{box-shadow:0 0 0 3px #3f8f66}.ck-b svg{width:100%;height:100%;display:block}
 .ck-g{border-radius:50%}
 #ckDone{display:block;margin:12px auto 0}
-.legends .lg{display:block;height:64px;overflow:hidden}.legends .lg svg{width:100%;height:64px}.legends .lg i{font-style:normal;font-size:28px;line-height:64px}
+.xmnew{list-style:none;margin:6px 0 10px;padding:0;text-align:left;display:inline-block}.xmnew li{margin:5px 0;font-weight:700;font-size:15px}.xmnew small{font-weight:400;color:var(--muted)}\n.legends .lg{display:block;height:64px;overflow:hidden}.legends .lg svg{width:100%;height:64px}.legends .lg i{font-style:normal;font-size:28px;line-height:64px}
 .ck-msg{min-height:26px;font-weight:800;font-size:15px;margin:4px 0}
 .ck-time{height:6px;background:#e7ede7;border-radius:6px;overflow:hidden;margin-top:4px}.ck-time i{display:block;height:100%;background:#f0b24a;width:100%}
 @media (prefers-reduced-motion:reduce){#snow{display:none!important}.garland i{animation:none}}
@@ -74,6 +132,7 @@ function xmasUI() {
   document.body.classList.toggle('xmas', on);
   document.body.classList.toggle('snowon', on && state.v4.snow !== false);
   const lg = document.querySelector('.logo'); if (lg) lg.textContent = (on ? '🎄' : '🌿') + ' Pips Zuhause';
+  const wb = document.getElementById('wardOpen'); if (wb) wb.style.display = on || state.owned.some(k => OUTFITS[k]) ? '' : 'none';
   const sl = document.getElementById('snowLine'); if (sl) sl.style.display = on ? '' : 'none';
 }
 
