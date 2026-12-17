@@ -11,6 +11,25 @@ const EXP_CAP = 30;        // höchstens so viele Wachstumspunkte pro Tag
 const GAME_STAR_CAP = 6;   // so viele Spiele pro Tag bringen volle Sterne, danach nur noch 1 ⭐
 const LEVEL_DAY = [1, 3, 7];                       // Spieltag, ab dem Leicht / Mittel / Schwer spielbar ist
 const GAME_DAY = { memory: 1, bugs: 1, math: 1, echo: 4 };
+/* ---------- Einsteigerpfad: Oberfläche und Spiele erscheinen nach und nach ----------
+   Bei einem neuen Spiel ist am Anfang nur das Nötigste zu sehen. Jeden Spieltag kommt etwas dazu.
+   Schalter: state.v4.guide ('on' | 'off', im Tab Setup). Alte Spielstände starten mit 'off' (alles sichtbar).
+   Zum Anpassen: UI_DAY (Knöpfe, Karten, Tabs), GUIDE_GAME_DAY (Spiele), GUIDE_LEVEL_DAY (Stufen). */
+const UI_DAY = { feed: 1, pet: 1, clean: 1, sleep: 1, play: 2, hug: 2, today: 2, gift: 3, games: 3, about: 3, room: 4, goals: 6, team: 8 };
+const UI_NAME = { play: '⚽ Toben', hug: '🤗 Umarmen', today: '🎯 Tagesaufgaben', gift: '🎁 Geschenk', games: '🎮 Minispiele', about: '✨ Über Pip und Wachstum', room: '🏠 Zimmer gestalten', goals: '🏆 Ziele und Erfolge', team: '👥 Team' };
+const GUIDE_GAME_DAY = { memory: 3, bugs: 5, math: 7, echo: 9 };
+const GUIDE_LEVEL_DAY = [1, 8, 12];
+const guideOn = () => !!(state.v4 && state.v4.guide !== 'off');
+const uiOn = f => !guideOn() || dayNo() >= (UI_DAY[f] || 1);
+const gameDayOf = k => (guideOn() ? GUIDE_GAME_DAY : GAME_DAY)[k] || 1;
+const levelDayOf = i => (guideOn() ? GUIDE_LEVEL_DAY : LEVEL_DAY)[i];
+function guideNames(day) {
+  const out = [];
+  Object.keys(UI_DAY).forEach(f => { if (UI_DAY[f] === day && day > 1) out.push(UI_NAME[f]) });
+  Object.keys(GUIDE_GAME_DAY).forEach(g => { if (GUIDE_GAME_DAY[g] === day) out.push('🎲 Spiel: ' + GAMES[g].name) });
+  GUIDE_LEVEL_DAY.forEach((d, i) => { if (d === day && i > 0) out.push('🎚 Spielstufe ' + LEVELS[i].n) });
+  return out;
+}
 const STAGE_DAY = [1, 4, 9, 18, 35];               // frühester Spieltag je Wachstumsstufe
 const STAGE_AT = [0, 70, 210, 450, 850];           // Wachstumspunkte je Stufe
 
@@ -78,8 +97,8 @@ const EXTRA_FINDS = {
 function dayNo() { return (state.v4 && state.v4.days) || 1 }
 function unlockDay(k) { const d = catalogDef(k); if (d && d.xm) return 1; return (d && d.price === 0 && !d.trophy) ? 1 : (UNLOCK[k] || 1) }
 function isUnlocked(k) { const d = catalogDef(k); if (!d) return false; if (d.trophy) return state.owned.indexOf(k) >= 0; if (d.xm) return isOwned(k) || (xmas() && xmasReached(k)); return isOwned(k) || dayNo() >= unlockDay(k) }
-const levelOpen = (i, key) => key === 'cookie' ? xmasLevelOpen(i) : dayNo() >= LEVEL_DAY[i];
-const gameOpen = k => k === 'cookie' ? xmas() : dayNo() >= (GAME_DAY[k] || 1);
+const levelOpen = (i, key) => key === 'cookie' ? xmasLevelOpen(i) : dayNo() >= levelDayOf(i);
+const gameOpen = k => k === 'cookie' ? (xmas() && xmasGameOpen() && uiOn('games')) : (uiOn('games') && dayNo() >= gameDayOf(k));
 function parseDay(k) { const p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]) }
 function addStars(n) { state.stars += n; state.v4.earned += n }
 /* Wachstumspunkte, aber höchstens EXP_CAP pro Tag, damit Pip nicht an einem Tag groß gespielt werden kann */
@@ -139,7 +158,12 @@ const QGROUPS = [['feed', 'clean', 'pet', 'play', 'hug'], ['game', 'game3', 'sta
 function newQuests() {
   const k = dayKey(); let h = 7; for (let i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 100003;
   const groups = QGROUPS.map((g, i) => (i === 1 && xmas()) ? ['cookie', 'game', 'cookie', 'star4'] : g);
-  state.v4.q = { key: k, ids: groups.map((g, i) => g[Math.floor(h / (i * 7 + 1)) % g.length]), done: [false, false, false], prog: {}, bonus: false };
+  const QOK = { feed: 'feed', clean: 'clean', pet: 'pet', hug: 'hug', play: 'play', sleep: 'sleep', gift: 'gift', edit: 'room' };
+  const okq = id => id === 'cookie' ? gameOpen('cookie') : id === 'star4' ? (uiOn('games') && levelOpen(1)) : (id === 'game' || id === 'game3') ? uiOn('games') : id === 'both' ? true : uiOn(QOK[id]);
+  const fb = ['pet', 'clean', 'sleep', 'feed'];
+  const ids = [];
+  groups.forEach((g, i) => { const l = g.filter(okq).filter(x => ids.indexOf(x) < 0); ids.push(l.length ? l[Math.floor(h / (i * 7 + 1)) % l.length] : (fb.filter(x => ids.indexOf(x) < 0 && okq(x))[0] || 'feed')) });
+  state.v4.q = { key: k, ids: ids, done: [false, false, false], prog: {}, bonus: false };
 }
 function track(ev, n) {
   const v = state.v4; if (!state.hatched) return;
@@ -258,7 +282,7 @@ function newRound() {
   v.gen = (v.gen || 1) + 1;
   Object.assign(state, { hatched: false, sleeping: false, stage: 0, exp: 0, stats: d.stats, createdAt: now(), lastAt: now(), lastGiftDay: '', message: '', messageAt: 0 });
   state.diary = [{ at: now(), text: 'Runde ' + v.gen + ' beginnt: Ein neues Ei ist aufgetaucht.' }].concat(state.diary).slice(0, 60);
-  v.days = 1; v.streak = 0; v.lastDay = ''; v.q = null; v.expd = null;
+  v.days = 1; v.streak = 0; v.lastDay = ''; v.q = null; v.expd = null; v.guide = 'off'; v.uiSeen = 1;   // wer schon eine Runde gespielt hat, sieht gleich alles
   const b = Math.min(100, 25 * (v.gen - 1)); if (b) addStars(b);
   return b;
 }

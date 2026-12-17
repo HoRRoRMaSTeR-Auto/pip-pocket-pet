@@ -20,31 +20,37 @@ function xmas() {
 /* ---------- Weihnachtstage: die Weihnachtssachen kommen nach und nach ----------
    Gezählt werden die Tage, an denen die App geöffnet wurde, solange Weihnachten an ist (state.v4.xd.n).
    Jeder Tag bringt ein paar neue Sachen. Was nicht im Plan steht, gibt es ab Tag 1.
-   Zum Anpassen: XM_PLAN (Tag 1 = erste Zeile) und XM_LEVEL_DAY (Plätzchen-Stufen). */
+   Zum Anpassen: XM_PLAN (Tag 1 = erste Zeile), XM_GAME_DAY und XM_LEVEL_DAY (Plätzchen-Spiel und -Stufen). */
 const XM_PLAN = [
-  ['f_x_tree', 'o_santa', 'x_cookie', 'x_candy', 'x_fir'],
-  ['f_x_presents', 'o_nose', 'fl_x_snow'],
-  ['f_x_wreath', 'o_scarf', 'x_snowman', 'x_present'],
-  ['f_x_candyrug', 'o_antlers'],
-  ['f_x_stockings', 'o_elf', 'x_tang', 'x_santa'],
-  ['f_x_snowman', 'o_bell', 'w_x_winter'],
-  ['f_x_doorwreath', 'o_beard', 'x_ski', 'x_shoot'],
-  ['f_x_icicles', 'o_halo'],
-  ['f_x_sleigh', 'o_bow', 'x_song'],
-  ['f_x_straw', 'o_treehat', 'w_x_ginger'],
-  ['f_x_bed']
+  ['f_x_tree', 'o_santa'],
+  ['f_x_presents', 'x_cookie'],
+  ['o_nose', 'x_candy'],
+  ['fl_x_snow', 'x_fir'],
+  ['f_x_wreath', 'o_scarf'],
+  ['f_x_candyrug', 'x_snowman'],
+  ['o_antlers', 'x_present'],
+  ['f_x_stockings', 'o_elf'],
+  ['w_x_winter', 'x_tang'],
+  ['f_x_snowman', 'o_bell'],
+  ['f_x_doorwreath', 'o_beard', 'x_santa'],
+  ['f_x_icicles', 'o_halo', 'x_ski'],
+  ['f_x_sleigh', 'o_bow', 'x_shoot'],
+  ['f_x_straw', 'o_treehat', 'x_song'],
+  ['w_x_ginger', 'f_x_bed']
 ];
-const XM_LEVEL_DAY = [1, 4, 8];
+const XM_GAME_DAY = 3;                  // Plätzchen verzieren gibt es ab diesem Weihnachtstag
+const XM_LEVEL_DAY = [XM_GAME_DAY, 7, 11];
 const XM_DAY = {}; XM_PLAN.forEach((l, i) => l.forEach(k => { XM_DAY[k] = i + 1 }));
 const XM_LAST = XM_PLAN.length;
 function xmasDay() { const n = (state.v4.xd && state.v4.xd.n) || 0; return xmas() ? Math.max(1, n) : n }
 const xmasReached = k => xmasDay() >= (XM_DAY[k] || 1);
 const xmasShown = k => state.owned.indexOf(k) >= 0 || xmasReached(k);   // sichtbar (gekauft oder schon freigeschaltet)
 const xmasLevelOpen = i => xmasDay() >= XM_LEVEL_DAY[i];
+const xmasGameOpen = () => xmasDay() >= XM_GAME_DAY;
 const xmasNewToday = k => xmasDay() > 1 && xmasDay() === XM_DAY[k];
 const xmasHidden = () => { const all = Object.keys(XM_DAY).filter(k => FURN[k] || WALLS[k] || FLOORS[k] || OUTFITS[k]); return all.filter(k => !xmasShown(k)).length };
 function xmasDayTick() {
-  if (!state.hatched || !xmas()) return;
+  if (!state.hatched || !xmas() || !uiOn('room')) return;   // beim Einsteigerpfad erst, wenn das Zimmer freigeschaltet ist
   const x = state.v4.xd, k = dayKey(); if (x.last === k) return;
   if (x.last && parseDay(k) < parseDay(x.last)) return;   // Uhr zurückgestellt
   x.n++; x.last = k; save();
@@ -58,7 +64,7 @@ function xmasNewNames(n) {
     else if (WALLS[k] || FLOORS[k]) out.push('🎄 ' + catalogDef(k).name + ' <small>(Zimmer, Tab Fest)</small>');
     else if (ITEMS[k]) out.push(ITEMS[k].e + ' ' + ITEMS[k].n + ' <small>(Pip kann es finden)</small>');
   });
-  XM_LEVEL_DAY.forEach((d, i) => { if (d === n && i > 0) out.push('🍪 Plätzchen verzieren: Stufe ' + LEVELS[i].n) });
+  XM_LEVEL_DAY.forEach((d, i) => { if (d === n) out.push(i === 0 ? '🍪 Neues Minispiel: Plätzchen verzieren' : '🍪 Plätzchen verzieren: Stufe ' + LEVELS[i].n) });
   return out;
 }
 /* Zeigt einmal pro Weihnachtstag, was neu ist */
@@ -74,6 +80,20 @@ function checkXmasNews() {
   $('ovWho').textContent = '🎄 Neu heute'; queueAnim('tada');
 }
 function xmasChecks() { xmasDayTick(); checkXmasNews(); checkXmasGift() }
+
+/* Einsteigerpfad: einmal pro Spieltag zeigen, was neu erscheint (Knöpfe, Tabs, Spiele) */
+function guideNews() {
+  if (!state.hatched || !guideOn() || overlayOpen()) return;
+  const v = state.v4, d = dayNo(); if (v.uiSeen >= d) return;
+  let names = []; for (let i = (v.uiSeen || 1) + 1; i <= d; i++) names = names.concat(guideNames(i));
+  v.uiSeen = d; save();
+  if (!names.length) return;
+  log('Spieltag ' + d + ': Neu: ' + names.map(t => t.replace(/^\S+\s/, '')).join(', '));
+  ov('<div class="result"><h2>🌟 Spieltag ' + d + '</h2><p>Neu heute:</p><ul class="xmnew">' + names.map(t => '<li>' + t + '</li>').join('') + '</ul><p class="notice">Jeden Tag kommt etwas Neues dazu.</p><button class="bigbtn" data-xclose="1">Super!</button></div>');
+  $('ovWho').textContent = '🌟 Neu heute'; queueAnim('tada');
+}
+/* Alle Tagesmeldungen nacheinander: erst Einsteigerpfad, dann Weihnachten, dann Bescherung */
+function dayChecks() { guideNews(); xmasChecks() }
 
 /* Weihnachtsschätze: werden nur in der Weihnachtszeit gefunden (xm). Nur Emojis bis Unicode 8. */
 const XMAS_FINDS = {

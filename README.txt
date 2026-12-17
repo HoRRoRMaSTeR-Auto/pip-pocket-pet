@@ -1,6 +1,14 @@
-PIP POCKET PET V4.3 – KOSTENLOS, OFFLINE, ERWEITERBAR
+PIP POCKET PET V4.4 – KOSTENLOS, OFFLINE, ERWEITERBAR
 
-WAS IST NEU IN V4.3: WEIHNACHTEN BAUT SICH NACH UND NACH AUF
+WAS IST NEU IN V4.4: ALLES KOMMT NACH UND NACH (EINSTEIGERPFAD)
+- Bei einem neuen Spiel ist am ersten Tag nur das Nötigste zu sehen: Füttern, Streicheln, Waschen, Schlafen und das Tagebuch. Jeden Spieltag kommt etwas dazu: Tag 2 Toben, Umarmen und Tagesaufgaben, Tag 3 Geschenk, Minispiele (zuerst nur Memory) und "Über Pip", Tag 4 Zimmer gestalten, Tag 6 Ziele, Tag 8 Team.
+- Minispiele nacheinander: Memory Tag 3, Käferfang Tag 5, Rechen-Snack Tag 7, Farbenecho Tag 9. Spielstufen: Leicht von Anfang an, Mittel ab Tag 8, Schwer ab Tag 12. Noch nicht freigeschaltete Spiele und Stufen sind unsichtbar.
+- Jeden neuen Spieltag erscheint beim Öffnen die Meldung "Neu heute". Die Tagesaufgaben passen sich an: Es kommen nur Aufgaben vor, die schon freigeschaltet sind.
+- Weihnachten läuft danach: Beim Einsteigerpfad zählen die Weihnachtstage erst ab Spieltag 4 (wenn das Zimmer da ist). Der Weihnachtsplan hat jetzt 15 Tage mit 2 bis 3 Neuheiten pro Tag. Plätzchen verzieren gibt es ab Weihnachtstag 3, Mittel ab Tag 7, Schwer ab Tag 11.
+- Schalter im Tab Setup: "Neues nach und nach" An oder Aus. Alte Spielstände und neue Runden starten mit Aus (alles sichtbar), ein neu angelegtes oder zurückgesetztes Spiel mit An.
+- Einstellungen zum Anpassen: UI_DAY, GUIDE_GAME_DAY und GUIDE_LEVEL_DAY in progress.js, XM_PLAN in xmas.js.
+
+WAS KAM IN V4.3 DAZU: WEIHNACHTEN BAUT SICH NACH UND NACH AUF
 - Weihnachtstage: Jeden Tag, an dem die App geöffnet wird (solange Weihnachten an ist), kommt ein neuer Weihnachtstag dazu. Pro Tag gibt es 1 bis 5 neue Sachen: Möbel, Wände, Outfits, Fundstücke und die Plätzchen-Stufen. Nach 11 Tagen ist alles da (Tag 1: Weihnachtsbaum und Nikolausmütze, Tag 11: Lebkuchenhaus).
 - Beim ersten Öffnen am Tag erscheint die Meldung "Weihnachtstag N – Neu heute" mit den neuen Sachen. Noch nicht freigeschaltete Sachen sind unsichtbar, im Zimmer-Tab "Fest" und im Kleiderschrank steht nur, wie viele Überraschungen noch kommen.
 - Plätzchen verzieren: Stufe Leicht ab Weihnachtstag 1, Mittel ab Tag 4, Schwer ab Tag 8. Weihnachtsschätze (Fundstücke) werden ebenfalls nach und nach findbar.
