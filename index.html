@@ -271,6 +271,7 @@ textarea{max-width:none;font-size:12px}
   <div class="stat"><div class="stathead"><span>💖 Glück</span><b id="happinessN">75</b></div><div class="bar"><div id="happinessB" class="fill"></div></div></div>
   <div class="stat"><div class="stathead"><span>⚡ Energie</span><b id="energyN">75</b></div><div class="bar"><div id="energyB" class="fill energy"></div></div></div>
   <div class="stat"><div class="stathead"><span>💧 Sauber</span><b id="cleanN">80</b></div><div class="bar"><div id="cleanB" class="fill clean"></div></div></div>
+  <div class="stat batstat" id="batStat" style="display:none"><div class="stathead"><span id="batL">🔋 Akku (Handy)</span><b id="batN">100%</b></div><div class="bar"><div id="batB" class="fill bat-hi"></div></div></div>
  </div>
 </section>
 
@@ -289,6 +290,7 @@ textarea{max-width:none;font-size:12px}
  <button class="action" data-action="sleep"><span class="emoji">🌙</span><span id="sleepLabel">Schlafen</span></button>
  <button class="action pink" data-action="gift"><span class="emoji">🎁</span>Geschenk</button>
  <button class="action pink" data-action="hug"><span class="emoji">🤗</span>Umarmen</button>
+ <button class="action fun" id="funBtn"><span class="emoji">😂</span>Spaßecke</button>
  <button class="action games" id="gamesBtn"><span class="emoji">🎮</span>Minispiele</button>
 </div></section>
 
@@ -326,6 +328,8 @@ textarea{max-width:none;font-size:12px}
   <textarea id="backupText" rows="3" placeholder="Hier steht der Sicherungscode oder füge einen ein"></textarea>
   <button class="smallbtn" id="backupMake">Code erstellen</button><button class="smallbtn" id="backupLoad">Code einspielen</button>
   <div class="settingsline"><label for="guideSel">🌱 Neues nach und nach</label><select id="guideSel"><option value="on">An (jeden Tag etwas Neues)</option><option value="off">Aus (alles sofort sichtbar)</option></select></div>
+  <div class="settingsline"><label for="batSel">🔋 Akku-Anzeige</label><select id="batSel"><option value="on">An (Pips Akku = Handy-Akku)</option><option value="off">Aus</option></select></div>
+  <div class="footnote" id="batNote"></div>
   <div class="settingsline"><label for="xmasSel">🎄 Weihnachten</label><select id="xmasSel"><option value="auto">Automatisch (Dez. bis 6. Jan.)</option><option value="on">Immer an</option><option value="off">Aus</option></select></div>
   <div class="settingsline" id="snowLine" style="display:none"><label for="snowSel">Schnee im Zimmer</label><select id="snowSel"><option value="1">An</option><option value="0">Aus</option></select></div>
   <h4 style="margin-top:14px">Neue Runde</h4>
@@ -358,6 +362,7 @@ textarea{max-width:none;font-size:12px}
 <script src="xmasdeco.js"></script>
 <script src="progress.js"></script>
 <script src="xmas.js"></script>
+<script src="fun.js"></script>
 <script>
 /* PIP V3 – Zustand, Regeln, Darstellung, Aktionen, Minispiele.
    SAVE_KEY bleibt absichtlich gleich, damit alte Spielstände (V1/V2) weiterlaufen. */
@@ -401,7 +406,7 @@ const PERSONALITIES={
 const defaults=()=>({name:'Pip',hatched:false,createdAt:now(),lastAt:now(),stats:{hunger:78,happiness:78,energy:80,clean:85},sleeping:false,stage:0,exp:0,
  diary:[{at:now(),text:'Ein Ei ist aufgetaucht. Wer schlüpft wohl daraus?'}],owned:[],room:[],home:defaultHome(),stars:0,teamGifts:0,
  players:[{name:'Kind 1',actions:0,stars:0,games:0},{name:'Kind 2',actions:0,stars:0,games:0}],
- day:{key:'',did:[false,false],bonus:false},lastGiftDay:'',lastInteraction:now(),message:'',messageAt:0,personality:'curious',species:'pip',v2:{version:2},v3:{version:3,best:{}},v4:{version:4,days:1,lastDay:'',streak:0,bestStreak:0,cnt:{},ach:{},q:null,earned:0,expd:null,gen:1,hall:[],legends:[],snow:true,xg:{},xmasMode:'auto',xd:{n:0,last:'',seen:0},guide:'on',uiSeen:1,outfit:{head:'',face:'',neck:''}}});
+ day:{key:'',did:[false,false],bonus:false},lastGiftDay:'',lastInteraction:now(),message:'',messageAt:0,personality:'curious',species:'pip',v2:{version:2},v3:{version:3,best:{}},v4:{version:4,days:1,lastDay:'',streak:0,bestStreak:0,cnt:{},ach:{},q:null,earned:0,expd:null,gen:1,hall:[],legends:[],snow:true,xg:{},xmasMode:'auto',xd:{n:0,last:'',seen:0},guide:'on',uiSeen:1,battery:'on',bat:{n:0,last:0,starDay:''},fun:{seen:{j:[],r:[],z:[]},day:'',rounds:0,tickleDay:'',evDay:'',evN:0},outfit:{head:'',face:'',neck:''}}});
 
 function load(){
  let s=null;try{s=JSON.parse(localStorage.getItem(SAVE_KEY))}catch(e){}
@@ -426,7 +431,8 @@ function load(){
  if(!st.v4.ach||typeof st.v4.ach!=='object')st.v4.ach={};
  if(!Array.isArray(st.v4.hall))st.v4.hall=[];if(!Array.isArray(st.v4.legends))st.v4.legends=[];if(!st.v4.xg||typeof st.v4.xg!=='object')st.v4.xg={};if(!st.v4.xd||typeof st.v4.xd!=='object')st.v4.xd={};st.v4.xd.n=Number(st.v4.xd.n)||0;st.v4.xd.seen=Number(st.v4.xd.seen)||0;if(typeof st.v4.xd.last!=='string')st.v4.xd.last='';if(['auto','on','off'].indexOf(st.v4.xmasMode)<0)st.v4.xmasMode='auto';if(!st.v4.outfit||typeof st.v4.outfit!=='object')st.v4.outfit={};['head','face','neck'].forEach(k=>{if(typeof st.v4.outfit[k]!=='string')st.v4.outfit[k]=''});
  if(!s.v4||s.v4.guide===undefined){st.v4.guide='off'}
- if(['on','off'].indexOf(st.v4.guide)<0)st.v4.guide='on';st.v4.uiSeen=Number(st.v4.uiSeen)||1;
+ if(['on','off'].indexOf(st.v4.guide)<0)st.v4.guide='on';if(st.v4.battery!=='off')st.v4.battery='on';if(!st.v4.fun||typeof st.v4.fun!=='object')st.v4.fun={};{const F=st.v4.fun;if(!F.seen||typeof F.seen!=='object')F.seen={};['j','r','z'].forEach(k=>{if(!Array.isArray(F.seen[k]))F.seen[k]=[]});['day','tickleDay','evDay'].forEach(k=>{if(typeof F[k]!=='string')F[k]=''});F.rounds=Number(F.rounds)||0;F.evN=Number(F.evN)||0}
+ if(!st.v4.bat||typeof st.v4.bat!=='object')st.v4.bat={};st.v4.bat.n=Number(st.v4.bat.n)||0;st.v4.bat.last=Number(st.v4.bat.last)||0;if(typeof st.v4.bat.starDay!=='string')st.v4.bat.starDay='';st.v4.uiSeen=Number(st.v4.uiSeen)||1;
  if(!s.v4){st.v4.days=Math.max(1,Math.min(7,Math.floor((Date.now()-(st.createdAt||Date.now()))/86400000)+1));st.v4.earned=(st.players||[]).reduce((a,p)=>a+(p.stars||0),0)}
  return st;
 }
@@ -448,6 +454,8 @@ function setMsg(m){state.message=m;state.messageAt=now();state.lastInteraction=n
 
 function mood(){
  if(state.sleeping)return {k:'sleep',t:'Schläft',e:'😴'};
+ if(batEmpty())return {k:'sleep',t:'Akku leer, schläft',e:'😴'};
+ if(batLow())return {k:'tired',t:'Akku fast leer',e:'🔋'};
  const s=state.stats;
  if(s.hunger<20)return {k:'hungry',t:'Hungrig',e:'😟'};
  if(s.energy<18)return {k:'tired',t:'Erschöpft',e:'😪'};
@@ -458,7 +466,8 @@ function mood(){
  return {k:'cuddle',t:'Braucht Kuscheln',e:'😢'};
 }
 function idleSpeech(){
- const m=mood().k;if(m==='sleep')return 'Zzz …';
+ const m=mood().k;if(m==='sleep'&&!batEmpty())return 'Zzz …';
+ const bs=batSpeech();if(bs)return bs;
  const xs=xmasSpeech();if(xs&&['joy','happy','quiet'].indexOf(m)>=0)return xs;
  const base={hungry:'Mein Bauch knurrt … vielleicht ein Snack?',tired:'Ein bisschen Ruhe wäre schön.',dirty:'Darf ich ein Schaumbad nehmen?',joy:'Heute glitzert alles!',happy:'Ich bin gern bei euch!',quiet:'Habt ihr Zeit für mich?',cuddle:'Eine Umarmung würde mir guttun.'};
  if(timeOfDay()==='night'&&['joy','happy','quiet'].indexOf(m)>=0)return 'Es ist spät … wollen wir schlafen gehen?';
@@ -471,7 +480,7 @@ function creatureSVG(o){
  o=o||{};
  const sp=SPECIES[o.species||state.species]||SPECIES.pip;
  const pers=PERSONALITIES[o.pers||state.personality]||PERSONALITIES.curious;
- const m=o.m||mood().k,sl=o.sl!==undefined?o.sl:state.sleeping,raw=o.stage!==undefined?o.stage:Math.min(4,state.stage||0),st=Math.min(3,raw),sc=[0.72,0.84,0.94,1][st];
+ const m=o.m||mood().k,sl=o.sl!==undefined?o.sl:asleep(),raw=o.stage!==undefined?o.stage:Math.min(4,state.stage||0),st=Math.min(3,raw),sc=[0.72,0.84,0.94,1][st];
  const dirty=o.dirty!==undefined?o.dirty:state.stats.clean<35;
  const pal=sp.pal||{c:pers.color,belly:pers.belly,accent:pers.accent,line:'#527e69'};
  const d=sp.draw(st,pal,o.uid||''),f=d.face||{dx:0,dy:0,s:1},ey=sp.eye||{fill:'#34483d',hi:'#fff',line:'#34483d'},ink='#34483d';
@@ -513,7 +522,7 @@ function initHatchForm(){$('hName').value=state.name==='Pip'?'':state.name;$('hK
 function applyGuide(){
  const sh=(el,on)=>{if(el)el.style.display=on?'':'none'};
  ['feed','pet','clean','sleep','play','hug','gift'].forEach(a=>sh(document.querySelector('[data-action='+a+']'),uiOn(a)));
- sh($('gamesBtn'),uiOn('games'));sh($('todayCard'),uiOn('today'));sh($('aboutCard'),uiOn('about'));sh($('editBtn'),uiOn('room'));
+ sh($('gamesBtn'),uiOn('games'));sh($('funBtn'),uiOn('fun'));$('gamesBtn').style.gridColumn=uiOn('fun')?'1 / -1':'';sh($('todayCard'),uiOn('today'));sh($('aboutCard'),uiOn('about'));sh($('editBtn'),uiOn('room'));
  ['room','goals','team'].forEach(t=>sh(document.querySelector('.tab[data-tab='+t+']'),uiOn(t)));
  const act=document.querySelector('.tab.active');
  if(act&&act.style.display==='none'){const d=document.querySelector('.tab[data-tab=diary]');if(d)d.click()}
@@ -524,7 +533,7 @@ function render(){
  const s=state.stats,m=mood(),tod=timeOfDay();
  ['hunger','happiness','energy','clean'].forEach(k=>{const v=Math.round(s[k]);$(k+'N').textContent=v;$(k+'B').style.width=v+'%'});
  $('petName').textContent=state.name;
- $('pet').classList.toggle('sleep',state.sleeping);
+ $('pet').classList.toggle('sleep',asleep());
  $('mood').textContent=m.t+' '+m.e;
  $('sleepLabel').textContent=state.sleeping?'Aufwecken':'Schlafen';
  $('speech').textContent=state.hatched?((state.message&&now()-state.messageAt<20000)?state.message:idleSpeech()):'Ein kleines Ei. Wer schlüpft wohl?';
@@ -532,7 +541,7 @@ function render(){
  const svg=state.hatched?creatureSVG():eggSVG();
  if(svg!==lastSvg){$('creature').innerHTML=svg;lastSvg=svg}
  MOODS.forEach(k=>$('creature').classList.toggle('m-'+k,state.hatched&&k===m.k));
- if(state.sleeping)stopWalk();
+ if(asleep())stopWalk();
  fitRoom();renderHome(tod);syncBed();xmasUI();applyGuide();
  $('starChip').textContent='⭐ '+state.stars;$('dayChip').textContent='📅 Tag '+dayNo();
  $('care0').textContent='👦 '+state.players[0].name;$('care1').textContent='👦 '+state.players[1].name;
@@ -543,7 +552,7 @@ function render(){
  else{$('growB').style.width='100%';$('growN').textContent='Legende 🌟'}
  $('growLabel').textContent='✨ '+stageName();
  $('diary').innerHTML=state.diary.map(e=>`<p>${esc(e.text)} <span class="notice">· ${new Date(e.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></p>`).join('');
- renderRoomSummary();renderTeam();renderToday();renderGoals();
+ renderBat();renderRoomSummary();renderTeam();renderToday();renderGoals();
  setVal('xmasSel',state.v4.xmasMode||'auto');setVal('snowSel',state.v4.snow===false?'0':'1');setVal('rename',state.name);setVal('speciesSel',state.species);setVal('rn0',state.players[0].name);setVal('rn1',state.players[1].name);
  $('ageLabel').textContent=ageDays()+(ageDays()===1?' Tag':' Tage');$('stageLabel').textContent=stageName();
  save();
@@ -557,16 +566,16 @@ let homeKey='',bedKey='';
 function rwu(){const v=$('roomview');return ((v&&v.clientWidth)||340)/360}
 function fitRoom(){const v=$('roomview'),w=v&&v.clientWidth;if(w)v.style.setProperty('--rw',w+'px')}
 function renderHome(tod){
- const key=JSON.stringify(state.home)+tod+state.sleeping+Math.floor(now()/60000);
+ const key=JSON.stringify(state.home)+tod+asleep()+Math.floor(now()/60000);
  if(key===homeKey)return;homeKey=key;
- const R=roomRender({home:state.home,tod,sleeping:state.sleeping&&state.hatched,uid:'m',now:new Date()});
+ const R=roomRender({home:state.home,tod,sleeping:asleep()&&state.hatched,uid:'m',now:new Date()});
  $('roomBg').innerHTML=R.bg;$('roomFg').innerHTML=R.fg;
 }
 /* Pip schläft im Bett: hinlaufen, kleiner werden, hineinlegen. Beim Aufwachen zurück auf den Boden. */
 let firstSync=true;
 function syncBed(){
  const bed=bedOf(state.home),d=bed&&FURN[bed.k],u=rwu(),first=firstSync;firstSync=false;
- if(state.sleeping&&state.hatched&&d){
+ if(asleep()&&state.hatched&&d){
   const x=Math.round((bed.x-180)*u),raise=Math.round((196-(posY(bed,d)-d.lift))*u),key=x+'|'+raise;
   if(key!==bedKey){bedKey=key;setWalker(x,-raise,.84,first||REDUCED?0:900,'ease-in-out')}
  }else if(bedKey){bedKey='';setWalker(wanderX,0,1,REDUCED?0:700,'ease-in-out')}
@@ -633,7 +642,8 @@ const actions={
 function doAction(name){
  if(!state.hatched)return;
  applyTime();
- if(state.sleeping&&['sleep','pet','hug'].indexOf(name)<0){setMsg('Pssst … '+state.name+' schläft gerade. Zzz …');render();return}
+ if(asleep()&&['sleep','pet','hug'].indexOf(name)<0){setMsg(batEmpty()?'Zzz … Pip hat keinen Strom mehr. Steckt das Handy an! 🔌':'Pssst … '+state.name+' schläft gerade. Zzz …');render();return}
+ if(batEmpty()&&name==='sleep'){setMsg('Pip schläft schon, bis es Strom gibt. 🔌');render();return}
  const r=actions[name]();
  setMsg(r.msg);
  if(r.ok){log(kid()+' · '+LABEL[name]+': '+r.msg);credit();if(name!=='sleep'||state.sleeping)track(name);react(name);checkGrowth();checkProgress()}
@@ -742,7 +752,8 @@ function wander(){
 /* Zufällige kleine Bewegungen, wenn gerade nichts passiert */
 function idleTick(){
  clearTimeout(idleT);idleT=setTimeout(idleTick,3500+rnd(4500));
- if(REDUCED||document.hidden||!state.hatched||state.sleeping||overlayOpen()||now()<busyUntil)return;
+ if(REDUCED||document.hidden||!state.hatched||asleep()||overlayOpen()||now()<busyUntil)return;
+ if(batOn()&&BAT.charging&&Math.random()<.25)fx('⚡',{x:rnd(60)-30,y:30,ty:-50,d:1});
  const m=mood().k,sp=SPECIES[state.species]||SPECIES.pip,fav=(sp.moves&&sp.moves.fav)||'tilt';
  let pool=['look','look','wiggle','stretch','tilt','walk','walk'];
  if(m==='joy'||m==='happy')pool=pool.concat(['hop','hop','spin',fav,fav]);
@@ -763,7 +774,7 @@ function closeOv(){stopGame();$('overlay').classList.remove('show');render();con
 function openGames(){
  if(!state.hatched)return;
  applyTime();
- if(state.sleeping){setMsg(state.name+' schläft. Weckt Pip zuerst auf!');render();return}
+ if(asleep()){setMsg(batEmpty()?'Zzz … Pip hat keinen Strom mehr. Steckt das Handy an! 🔌':state.name+' schläft. Weckt Pip zuerst auf!');render();return}
  if(state.stats.energy<12){setMsg('Ich bin zu müde für Spiele. Ein Schläfchen?');render();return}
  gameMenu();
 }
@@ -784,17 +795,17 @@ Object.assign(GAMES,XMAS_GAMES);Object.assign(LEVEL_TEXT,XMAS_LEVEL_TEXT);
 const best=(g,l)=>(state.v3.best&&state.v3.best[g+l])||0;
 function gameMenu(){
  stopGame();
- ov(`<h2>🎮 Minispiele</h2><p class="notice">Jedes Spiel kostet ${esc(state.name)} etwas Energie und bringt ⭐ für den Laden. Schwerere Stufen bringen mehr Sterne.</p><div class="gamecards">${Object.keys(GAMES).map(k=>{const g=GAMES[k];if(!gameOpen(k)){if(guideOn()||(k==='cookie'&&!xmas()))return '';return `<div class="gamecard locked"><b>${k==='cookie'?'🎄':'🔒'} ${g.name}</b>${k==='cookie'?'Gibt es ab Weihnachtstag '+XM_GAME_DAY+'.':'Gibt es ab Spieltag '+gameDayOf(k)+'.'}</div>`}return `<button class="gamecard" data-game="${k}"><b>${g.icon} ${g.name}</b>${g.desc}<span class="rec">Rekorde: ${LEVELS.map((l,i)=>l.icon+' '+(best(k,i)||'–')).join('  ')}</span></button>`}).join('')}</div>`);
+ ov(`<h2>🎮 Minispiele</h2><p class="notice">Jedes Spiel kostet ${esc(state.name)} etwas Energie und bringt ⭐ für den Laden. Schwerere Stufen bringen mehr Sterne.</p><div class="gamecards">${Object.keys(GAMES).map(k=>{const g=GAMES[k];if(!gameOpen(k)){if(guideOn()||(isXmGame(k)&&!xmas()))return '';return `<div class="gamecard locked"><b>${isXmGame(k)?'🎄':'🔒'} ${g.name}</b>${isXmGame(k)?'Gibt es ab Weihnachtstag '+XM_GAMES_DAY[k][0]+'.':'Gibt es ab Spieltag '+gameDayOf(k)+'.'}</div>`}return `<button class="gamecard" data-game="${k}"><b>${g.icon} ${g.name}</b>${g.desc}<span class="rec">Rekorde: ${LEVELS.map((l,i)=>l.icon+' '+(best(k,i)||'–')).join('  ')}</span></button>`}).join('')}</div>`);
 }
 function levelMenu(key){
  stopGame();const g=GAMES[key];
- ov(`<h2>${g.icon} ${g.name}</h2><p class="notice">${g.desc} Wähle die Schwierigkeit.</p><div class="gamecards">${LEVELS.map((l,i)=>!levelOpen(i,key)?(guideOn()?'':`<div class="gamecard locked"><b>🔒 ${l.n}</b>Gibt es ab ${key==='cookie'?'Weihnachtstag '+XM_LEVEL_DAY[i]:'Spieltag '+levelDayOf(i)}.</div>`):`<button class="gamecard" data-game="${key}" data-level="${i}"><b>${l.icon} ${l.n} · bis ${l.max} ⭐</b>${LEVEL_TEXT[key][i]}<span class="rec">Rekord: ${best(key,i)?best(key,i)+' ⭐':'noch keiner'}</span></button>`).join('')}</div><button class="bigbtn" data-back="1">Zurück</button>`);
+ ov(`<h2>${g.icon} ${g.name}</h2><p class="notice">${g.desc} Wähle die Schwierigkeit.</p><div class="gamecards">${LEVELS.map((l,i)=>!levelOpen(i,key)?(guideOn()?'':`<div class="gamecard locked"><b>🔒 ${l.n}</b>Gibt es ab ${isXmGame(key)?'Weihnachtstag '+XM_GAMES_DAY[key][i]:'Spieltag '+levelDayOf(i)}.</div>`):`<button class="gamecard" data-game="${key}" data-level="${i}"><b>${l.icon} ${l.n} · bis ${l.max} ⭐</b>${LEVEL_TEXT[key][i]}<span class="rec">Rekord: ${best(key,i)?best(key,i)+' ⭐':'noch keiner'}</span></button>`).join('')}</div><button class="bigbtn" data-back="1">Zurück</button>`);
 }
 function startGame(key,level){
  stopGame();level=Number(level)||0;
  if(!gameOpen(key)||!levelOpen(level,key)){gameMenu();return}
  if(state.stats.energy<12){ov(`<div class="result"><h2>Pip ist zu müde 😪</h2><p>Lasst Pip ein bisschen schlafen.</p><button class="bigbtn" data-back="1">Zurück</button></div>`);return}
- ({memory,bugs,math,echo,cookie})[key](level);
+ ({memory,bugs,math,echo,cookie,catch:catchGame})[key](level);
 }
 /* perf = 0 bis 1. Daraus werden die Sterne der Stufe (mindestens 1). */
 function finishGame(key,level,perf,detail){
@@ -971,7 +982,8 @@ $('overlay').addEventListener('click',e=>{
 });
 $('creature').addEventListener('click',()=>{
  if(!state.hatched)return;
- if(busyUntil-now()<=300)playAnim(state.sleeping?'wiggle':'boop');
+ funTap();
+ if(busyUntil-now()<=300)playAnim(asleep()?'wiggle':'boop');
  fx('💖',{x:rnd(50)-25,y:30,ty:-55,d:1});
  state.stats.happiness=clamp(state.stats.happiness+1);state.message=phrase('boop');state.messageAt=now();
  $('speech').textContent=state.message;$('happinessN').textContent=Math.round(state.stats.happiness);$('happinessB').style.width=state.stats.happiness+'%';save();
@@ -982,7 +994,9 @@ document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click
  document.querySelectorAll('[data-tab]').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
  btn.classList.add('active');$(btn.dataset.tab+'Panel').classList.add('active');
 }));
+$('funBtn').addEventListener('click',openFun);
 $('guideSel').addEventListener('change',()=>{state.v4.guide=$('guideSel').value;state.v4.uiSeen=dayNo();save();render();toast(state.v4.guide==='on'?'🌱 Neues kommt jetzt nach und nach.':'Alles ist jetzt sichtbar.')});
+$('batSel').addEventListener('change',()=>{state.v4.battery=$('batSel').value;save();render();toast(state.v4.battery==='on'?'🔋 Pips Akku ist jetzt der Handy-Akku.':'Akku-Anzeige aus.')});
 $('xmasSel').addEventListener('change',()=>{state.v4.xmasMode=$('xmasSel').value;save();render();dayChecks();toast($('xmasSel').value==='off'?'Weihnachten ist aus.':$('xmasSel').value==='on'?'🎄 Weihnachten ist immer an!':'Weihnachten: automatisch')});
 $('snowSel').addEventListener('change',()=>{state.v4.snow=$('snowSel').value==='1';render()});
 $('newRound').addEventListener('click',()=>{
@@ -1030,7 +1044,7 @@ $('reset').addEventListener('click',()=>{
 });
 
 /* Start */
-xmasInit();initHatchForm();applyTime();checkGrowth();render();setTimeout(dayChecks,1500);idleT=setTimeout(idleTick,2500);
+funInit();xmasInit();initHatchForm();applyTime();checkGrowth();render();setTimeout(dayChecks,1500);idleT=setTimeout(idleTick,2500);
 setInterval(()=>{if(!$('overlay').classList.contains('show')){applyTime();render();dayChecks()}},60000);
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 </script>

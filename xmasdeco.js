@@ -82,6 +82,67 @@ Object.assign(FLOORS, {
   }
 });
 
+/* ---------- Mehr Weihnachten und Silvester (kommen später im Plan) ---------- */
+Object.assign(FURN, {
+  f_x_cocoa: {
+    name: 'Kakao-Tisch', cat: 'xmas', xm: true, price: 5, layer: 'floor', row: 'front', w: 64, h: 66,
+    draw: o => ln('M-18 -6L-24 0M18 -6L24 0M0 -4V0', LN, 3) + el(0, -22, 30, 8, '#e5484d', 2) + pa('M-28 -22Q0 -14 28 -22L24 -14Q0 -8 -24 -14Z', '#c42a31', 1.6)
+      + rc(-9, -44, 18, 20, 4, '#fff', 2) + pa('M9 -40Q19 -40 19 -33Q19 -27 9 -28', '#fff', 2) + el(0, -43, 9, 2.4, '#8a5a3a', 1.2) + ci(-3, -45, 2.6, '#fff', 0) + ci(3, -45, 2.2, '#ffe9f0', 0)
+      + `<g class="${o.on ? 'sway' : ''}">` + ln('M-3 -50Q-8 -56 -3 -61M3 -50Q8 -56 3 -61', '#b9c4c9', 1.8) + '</g>' + rc(-26, -34, 12, 12, 2, '#6fb3e0', 1.5) + ln('M-20 -34V-22M-26 -28H-14', '#fff', 2)
+  },
+  f_x_fireplace: {
+    name: 'Weihnachtskamin', cat: 'xmas', xm: true, price: 14, layer: 'floor', row: 'back', w: 120, h: 118,
+    glow: { kind: 'fire', pts: [[0, -34, 110]] },
+    draw: o => rc(-52, -92, 104, 92, 4, '#d8a98a') + ln('M-52 -72H-32M32 -72H52M-52 -52H-32M32 -52H52M-52 -32H-32M32 -32H52M-52 -12H-32M32 -12H52', '#c08c6e', 1.5)
+      + rc(-60, -100, 120, 10, 3, '#b88652') + rc(-32, -64, 64, 64, 6, '#3d2f2b') + rc(-26, -8, 52, 8, 4, '#8a5a3a')
+      + (o.on ? `<g class="flame">${pa('M-16 -8Q-22 -26 -8 -40Q-6 -28 0 -46Q8 -30 6 -38Q20 -24 16 -8Z', '#ff9a3d', 1.4)}${pa('M-8 -8Q-10 -20 0 -28Q8 -20 6 -8Z', '#ffd45a', 0)}</g>` : ln('M-14 -8L10 -12M-8 -14L14 -8', '#8a5a3a', 4))
+      + ln('M-58 -104Q-30 -92 0 -102Q30 -92 58 -104', '#3f9a5e', 6) + ci(-30, -99, 3, '#e5484d', 1) + ci(0, -102, 3, '#ffd45a', 1) + ci(30, -99, 3, '#e5484d', 1)
+      + [[-44, '#e5484d'], [-26, '#4fae6a']].map(a => pa(`M${a[0] - 6} -92H${a[0] + 6}V-76Q${a[0] + 6} -68 ${a[0]} -67Q${a[0] - 8} -66 ${a[0] - 8} -74Z`, a[1], 1.6) + rc(a[0] - 7, -96, 14, 6, 2, '#fff', 1.4)).join('')
+      + pa('M44 -92H56V-76Q56 -68 50 -67Q42 -66 42 -74Z', '#6fb3e0', 1.6) + rc(43, -96, 14, 6, 2, '#fff', 1.4)
+  },
+  f_x_starlamp: {
+    name: 'Sternen-Stehlampe', cat: 'xmas', xm: true, price: 6, layer: 'floor', row: 'back', w: 44, h: 116,
+    glow: { kind: 'lamp', pts: [[0, -92, 92]] },
+    draw: o => rc(-12, -5, 24, 5, 2, '#7a6859') + rc(-2, -88, 4, 84, 1.5, '#7a6859') + `<g class="${o.on ? 'tw' : ''}">` + star(0, -96, 17, o.on ? '#ffe27a' : '#f3e3a0', 2) + '</g>' + ci(0, -96, 4, o.on ? '#fff' : '#ead58c', 0)
+  },
+  f_x_reindeer: {
+    name: 'Rentier', cat: 'xmas', xm: true, price: 7, layer: 'floor', row: 'front', w: 74, h: 88,
+    draw: () => ln('M-16 -26V-4M-6 -26V-4M10 -26V-4M20 -26V-4', '#8a5a3a', 5) + el(2, -34, 26, 15, '#b98258', 2) + ci(-22, -50, 12, '#b98258', 2) + pa('M-30 -48L-38 -42L-32 -38Z', '#b98258', 1.6)
+      + ln('M-18 -61Q-20 -74 -26 -80M-22 -70Q-30 -72 -34 -78M-12 -61Q-10 -74 -6 -80M-9 -70Q-2 -70 2 -76', '#8a5a3a', 3) + ci(-28, -50, 4.6, '#e5484d', 1.5) + ci(-20, -54, 1.8, '#333', 0)
+      + pa('M-14 -42Q-4 -36 4 -42L6 -36Q-4 -30 -16 -36Z', '#e5484d', 1.6) + ci(28, -38, 4, '#fff', 1.5)
+  },
+  f_x_window: {
+    name: 'Frostfenster', cat: 'xmas', xm: true, price: 4, layer: 'wall', w: 68, h: 80,
+    draw: o => rc(-30, -38, 60, 76, 4, '#fff', 2.4) + rc(-25, -33, 50, 66, 2, o && o.tod === 'night' ? '#26356b' : '#bfe0f5', 1.6) + ln('M0 -33V33M-25 0H25', '#fff', 3)
+      + ci(14, -20, 6, o && o.tod === 'night' ? '#fff3b8' : '#fff7c9', 0) + [[-14, -18], [-10, 14], [12, 12]].map(p => ln(`M${p[0] - 5} ${p[1]}H${p[0] + 5}M${p[0]} ${p[1] - 5}V${p[1] + 5}M${p[0] - 3.5} ${p[1] - 3.5}L${p[0] + 3.5} ${p[1] + 3.5}M${p[0] - 3.5} ${p[1] + 3.5}L${p[0] + 3.5} ${p[1] - 3.5}`, '#fff', 1.4)).join('')
+      + pa('M-34 38Q-20 28 0 33Q20 28 34 38Z', '#fff', 1.8) + ci(-22, -37, 3, '#e5484d', 0) + ci(-10, -40, 3, '#4fae6a', 0) + ci(10, -40, 3, '#ffd45a', 0) + ci(22, -37, 3, '#6fb3e0', 0)
+  },
+  f_x_nutcracker: {
+    name: 'Nussknacker', cat: 'xmas', xm: true, price: 5, layer: 'floor', row: 'front', w: 40, h: 90,
+    draw: () => rc(-12, -6, 24, 6, 2, '#6b4423', 1.6) + rc(-10, -50, 20, 44, 3, '#e5484d', 1.8) + rc(-12, -28, 24, 5, 1, '#2f2f3d', 1.2) + ci(0, -40, 2, '#ffd45a', 0) + ci(0, -34, 2, '#ffd45a', 0) + ln('M-10 -44L-18 -30M10 -44L18 -30', '#e5484d', 5)
+      + ci(0, -60, 10, '#f2c9a0', 1.8) + ci(-3.4, -62, 1.4, '#333', 0) + ci(3.4, -62, 1.4, '#333', 0) + rc(-6, -57, 12, 4, 1.5, '#fff', 1.2) + rc(-9, -86, 18, 22, 2, '#2f2f3d', 1.8) + rc(-9, -72, 18, 4, 0, '#ffd45a', 1) + ln('M-8 -68V-60M8 -68V-60', '#fff', 2.4)
+  },
+  f_x_balloons: {
+    name: 'Luftballons', cat: 'xmas', xm: true, price: 4, layer: 'ceil', w: 112, h: 78,
+    draw: () => [[-34, 26, '#e5484d', 0], [-12, 40, '#ffd45a', 1], [12, 34, '#6fb3e0', 2], [34, 44, '#8fd1a6', 3], [0, 20, '#d98ee8', 4]].map(b => ln(`M${b[0]} 0Q${b[0] + 6} ${b[1] / 2} ${b[0]} ${b[1] + 8}`, '#8a8a8a', 1.3)
+      + `<g class="sway" style="animation-delay:-${b[3] * .6}s">` + el(b[0], b[1] + 14, 11, 14, b[2], 1.8) + pa(`M${b[0] - 3} ${b[1] + 28}L${b[0]} ${b[1] + 24}L${b[0] + 3} ${b[1] + 28}Z`, b[2], 1.2) + '</g>').join('')
+  },
+  f_x_lucky: {
+    name: 'Glücksschwein', cat: 'xmas', xm: true, price: 5, layer: 'floor', row: 'front', w: 56, h: 50,
+    draw: () => ln('M-14 -8V0M12 -8V0', '#e58aa8', 5) + el(0, -22, 22, 16, '#ffb3c8', 2) + ci(-20, -26, 11, '#ffb3c8', 2) + pa('M-26 -36L-22 -44L-16 -36Z', '#ffb3c8', 1.6) + el(-29, -24, 5, 4, '#ff9ab8', 1.4)
+      + ci(-22, -29, 1.5, '#333', 0) + rc(-3, -37, 12, 3, 1.5, '#a8456b', 1) + ln('M22 -24Q30 -26 28 -18', '#e58aa8', 2.2) + `<g transform="translate(6 -44)">${ci(0, 0, 0.1, '#fff', 0)}${ln('M0 0C-5 -5 -4 -9 0 -9C4 -9 5 -5 0 0M0 0C5 -5 9 -4 9 0C9 4 5 5 0 0M0 0C5 5 4 9 0 9C-4 9 -5 5 0 0M0 0C-5 5 -9 4 -9 0C-9 -4 -5 -5 0 0', '#3f9a5e', 2.2)}</g>`
+  },
+  f_x_rockets: {
+    name: 'Feuerwerksraketen', cat: 'xmas', xm: true, price: 5, layer: 'floor', row: 'front', w: 58, h: 74,
+    draw: () => rc(-20, -22, 40, 22, 4, '#8a5a3a', 2) + [[-12, '#e5484d', -64], [0, '#6fb3e0', -72], [12, '#ffd45a', -60]].map(r => ln(`M${r[0]} -22V${r[2] + 14}`, '#8a6a45', 2.5) + rc(r[0] - 5, r[2] + 6, 10, 20, 2, r[1], 1.6) + pa(`M${r[0] - 5} ${r[2] + 6}L${r[0]} ${r[2] - 6}L${r[0] + 5} ${r[2] + 6}Z`, '#fff', 1.5)).join('') + ln('M-14 -10H14', '#ffd45a', 2.2)
+  }
+});
+Object.assign(WALLS, {
+  w_x_fireworks: {
+    name: 'Feuerwerkshimmel', xm: true, price: 5, trim: '#2a3a6b', draw: () => { let s = wallBase('#1b2650'); const B = [[80, 50, '#ff6b8a'], [190, 34, '#ffd45a'], [280, 62, '#6fe0ff'], [135, 92, '#9dff8a']]; B.forEach((b, k) => { for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r1 = 6, r2 = 20 + (k % 2) * 5; s += `<line x1="${(b[0] + r1 * Math.cos(a)).toFixed(1)}" y1="${(b[1] + r1 * Math.sin(a)).toFixed(1)}" x2="${(b[0] + r2 * Math.cos(a)).toFixed(1)}" y2="${(b[1] + r2 * Math.sin(a)).toFixed(1)}" stroke="${b[2]}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${(b[0] + (r2 + 5) * Math.cos(a)).toFixed(1)}" cy="${(b[1] + (r2 + 5) * Math.sin(a)).toFixed(1)}" r="1.8" fill="${b[2]}"/>` } s += `<circle cx="${b[0]}" cy="${b[1]}" r="3" fill="#fff"/>` }); WSTARS.slice(0, 7).forEach(p => { s += `<circle cx="${p[0] + 12}" cy="${p[1] * .9 + 8}" r="1.2" fill="#fff"/>` }); s += '<path d="M0 148V126L20 126V112L38 112V128L62 128V104L84 104V124L110 124V114L128 114V130L160 130V108L184 108V126L214 126V116L236 116V132L268 132V110L292 110V128L322 128V118L342 118V130L360 130V148Z" fill="#0f1733"/>'; for (let i = 0; i < 14; i++)s += `<rect x="${10 + i * 25}" y="${(i * 7) % 3 ? 124 : 134}" width="4" height="4" fill="#ffd45a" opacity=".85"/>`; return s }
+  }
+});
+
 /* ---------- Outfits ---------- */
 const mir = s => `<g transform="scale(-1 1)">${s}</g>`;
 const OUTFITS = {
@@ -96,6 +157,11 @@ const OUTFITS = {
   o_beard: { name: 'Weihnachtsbart', slot: 'face', price: 24, draw: () => pa('M-36 4Q-40 36 0 48Q40 36 36 4Q24 18 0 14Q-24 18 -36 4Z', '#fff', 2) + pa('M-22 9Q-11 1 0 9Q11 1 22 9Q11 18 0 12Q-11 18 -22 9Z', '#f4f4f4', 2) },
   o_scarf: { name: 'Weihnachtsschal', slot: 'neck', price: 24, draw: () => pa('M-44 24Q0 38 44 24L46 35Q0 51 -46 35Z', '#e5484d', 2) + ln('M-30 29L-32 40M-15 33L-16 44M0 35V46M15 33L16 44M30 29L32 40', '#fff', 3.2) + pa('M18 40L36 38L40 66L22 68Z', '#e5484d', 2) + ln('M23 48L36 46M25 58L38 56', '#fff', 3.2) },
   o_bell: { name: 'Glöckchenband', slot: 'neck', price: 24, draw: () => pa('M-40 25Q0 41 40 25L40 32Q0 48 -40 32Z', '#2f9e5e', 2) + ci(0, 47, 7, '#ffd45a', 2) + ln('M-4 47H4M0 47V53', '#b8860b', 1.6) + ci(-4, 44, 1.8, '#fff3b8', 0) },
+  o_pompom: { name: 'Bommelmütze', slot: 'head', price: 30, draw: () => pa('M-27 4C-28 -22 -12 -34 0 -34C12 -34 28 -22 27 4Z', '#6fb3e0', 2.2) + ln('M-14 -28L-18 2M0 -33V2M14 -28L18 2', '#fff', 3) + rc(-30 , -6, 60, 12, 6, '#fff', 2) + ci(0, -38, 8.5, '#fff', 2) + ci(-3, -40, 2, '#e8f2ff', 0) },
+  o_partyhat: { name: 'Partyhut', slot: 'head', price: 30, draw: () => pa('M-22 4L3 -46L26 4Z', '#d98ee8', 2.2) + ln('M-14 -12L14 -16M-7 -26L9 -29', '#ffd45a', 3.4) + ci(-6, -4, 2.4, '#fff', 0) + ci(12, -6, 2.4, '#fff', 0) + ci(2, -18, 2.4, '#fff', 0) + ci(3, -48, 6, '#ffd45a', 1.8) + ln('M3 -53L-1 -60M3 -53L8 -59M3 -53L12 -52', '#ff6b8a', 2) },
+  o_starglasses: { name: 'Sternchen-Brille', slot: 'face', price: 24, draw: () => `<path d="${starP(-22, -12, 19)}" fill="#ff9ec4" fill-opacity=".42" stroke="#c0457c" stroke-width="2.6" stroke-linejoin="round"/><path d="${starP(24, -12, 19)}" fill="#ffd45a" fill-opacity=".42" stroke="#c9971c" stroke-width="2.6" stroke-linejoin="round"/>` + ln('M-8 -14Q1 -19 10 -14', '#7a6859', 2.4) },
+  o_mustache: { name: 'Schnurrbart', slot: 'face', price: 24, draw: () => pa('M1 6Q-7 0 -16 4Q-24 8 -19 15Q-14 8 1 11Q16 8 21 15Q26 8 18 4Q9 0 1 6Z', '#6b4423', 1.8) },
+  o_bowtie: { name: 'Fliege', slot: 'neck', price: 24, draw: () => pa('M0 36L-20 26Q-24 36 -20 46Z', '#6fb3e0', 2) + pa('M0 36L20 26Q24 36 20 46Z', '#6fb3e0', 2) + ci(0, 36, 4.6, '#3a82b5', 1.8) + ci(-13, 31, 1.6, '#fff', 0) + ci(-13, 41, 1.6, '#fff', 0) + ci(13, 31, 1.6, '#fff', 0) + ci(13, 41, 1.6, '#fff', 0) },
   o_bow: { name: 'Schleife', slot: 'neck', price: 24, draw: () => pa('M0 38L-22 26Q-26 38 -22 50Z', '#e5484d', 2) + pa('M0 38L22 26Q26 38 22 50Z', '#e5484d', 2) + ci(0, 38, 5.5, '#c42a31', 2) + ln('M-1 43L-8 58M1 43L8 58', '#e5484d', 3.5) }
 };
 const OUTFIT_SLOTS = [['head', 'Kopf'], ['face', 'Gesicht'], ['neck', 'Hals']];

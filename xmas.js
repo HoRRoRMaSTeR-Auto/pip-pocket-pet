@@ -20,33 +20,38 @@ function xmas() {
 /* ---------- Weihnachtstage: die Weihnachtssachen kommen nach und nach ----------
    Gezählt werden die Tage, an denen die App geöffnet wurde, solange Weihnachten an ist (state.v4.xd.n).
    Jeder Tag bringt ein paar neue Sachen. Was nicht im Plan steht, gibt es ab Tag 1.
-   Zum Anpassen: XM_PLAN (Tag 1 = erste Zeile), XM_GAME_DAY und XM_LEVEL_DAY (Plätzchen-Spiel und -Stufen). */
+   Zum Anpassen: XM_PLAN (Tag 1 = erste Zeile) und XM_GAMES_DAY (Weihnachtsspiele und ihre Stufen). */
 const XM_PLAN = [
   ['f_x_tree', 'o_santa'],
   ['f_x_presents', 'x_cookie'],
   ['o_nose', 'x_candy'],
   ['fl_x_snow', 'x_fir'],
-  ['f_x_wreath', 'o_scarf'],
+  ['f_x_wreath', 'o_scarf', 'f_x_cocoa'],
   ['f_x_candyrug', 'x_snowman'],
-  ['o_antlers', 'x_present'],
+  ['o_antlers', 'x_present', 'f_x_fireplace'],
   ['f_x_stockings', 'o_elf'],
-  ['w_x_winter', 'x_tang'],
-  ['f_x_snowman', 'o_bell'],
+  ['w_x_winter', 'x_tang', 'o_pompom'],
+  ['f_x_snowman', 'o_bell', 'f_x_starlamp'],
   ['f_x_doorwreath', 'o_beard', 'x_santa'],
-  ['f_x_icicles', 'o_halo', 'x_ski'],
-  ['f_x_sleigh', 'o_bow', 'x_shoot'],
-  ['f_x_straw', 'o_treehat', 'x_song'],
-  ['w_x_ginger', 'f_x_bed']
+  ['f_x_icicles', 'o_halo', 'x_ski', 'f_x_reindeer'],
+  ['f_x_sleigh', 'o_bow', 'x_shoot', 'f_x_window'],
+  ['f_x_straw', 'o_treehat', 'x_song', 'f_x_nutcracker'],
+  ['w_x_ginger', 'f_x_bed'],
+  // ab hier Silvester und Neujahr
+  ['o_partyhat', 'o_starglasses', 'x_party', 'f_x_balloons'],
+  ['f_x_lucky', 'o_bowtie', 'x_clover'],
+  ['w_x_fireworks', 'f_x_rockets', 'o_mustache', 'x_rocket']
 ];
-const XM_GAME_DAY = 3;                  // Plätzchen verzieren gibt es ab diesem Weihnachtstag
-const XM_LEVEL_DAY = [XM_GAME_DAY, 7, 11];
+// Weihnachts-Minispiele: ab welchem Weihnachtstag das Spiel und seine Stufen (Leicht, Mittel, Schwer) offen sind
+const XM_GAMES_DAY = { cookie: [3, 7, 11], catch: [5, 9, 13] };
+const isXmGame = k => !!XM_GAMES_DAY[k];
 const XM_DAY = {}; XM_PLAN.forEach((l, i) => l.forEach(k => { XM_DAY[k] = i + 1 }));
 const XM_LAST = XM_PLAN.length;
 function xmasDay() { const n = (state.v4.xd && state.v4.xd.n) || 0; return xmas() ? Math.max(1, n) : n }
 const xmasReached = k => xmasDay() >= (XM_DAY[k] || 1);
 const xmasShown = k => state.owned.indexOf(k) >= 0 || xmasReached(k);   // sichtbar (gekauft oder schon freigeschaltet)
-const xmasLevelOpen = i => xmasDay() >= XM_LEVEL_DAY[i];
-const xmasGameOpen = () => xmasDay() >= XM_GAME_DAY;
+const xmasLevelOpen = (i, k) => xmasDay() >= XM_GAMES_DAY[k][i];
+const xmasGameOpen = k => xmasDay() >= XM_GAMES_DAY[k][0];
 const xmasNewToday = k => xmasDay() > 1 && xmasDay() === XM_DAY[k];
 const xmasHidden = () => { const all = Object.keys(XM_DAY).filter(k => FURN[k] || WALLS[k] || FLOORS[k] || OUTFITS[k]); return all.filter(k => !xmasShown(k)).length };
 function xmasDayTick() {
@@ -64,7 +69,7 @@ function xmasNewNames(n) {
     else if (WALLS[k] || FLOORS[k]) out.push('🎄 ' + catalogDef(k).name + ' <small>(Zimmer, Tab Fest)</small>');
     else if (ITEMS[k]) out.push(ITEMS[k].e + ' ' + ITEMS[k].n + ' <small>(Pip kann es finden)</small>');
   });
-  XM_LEVEL_DAY.forEach((d, i) => { if (d === n) out.push(i === 0 ? '🍪 Neues Minispiel: Plätzchen verzieren' : '🍪 Plätzchen verzieren: Stufe ' + LEVELS[i].n) });
+  Object.keys(XM_GAMES_DAY).forEach(k => XM_GAMES_DAY[k].forEach((d, i) => { if (d === n) out.push(i === 0 ? XMAS_GAMES[k].icon + ' Neues Minispiel: ' + XMAS_GAMES[k].name : XMAS_GAMES[k].icon + ' ' + XMAS_GAMES[k].name + ': Stufe ' + LEVELS[i].n) }));
   return out;
 }
 /* Zeigt einmal pro Weihnachtstag, was neu ist */
@@ -79,7 +84,7 @@ function checkXmasNews() {
   ov('<div class="result"><h2>🎄 Weihnachtstag ' + n + '</h2>' + intro + (names.length ? '<p>Neu heute:</p><ul class="xmnew">' + names.map(t => '<li>' + t + '</li>').join('') + '</ul>' : '') + outro + '<button class="bigbtn" data-xclose="1">Super!</button></div>');
   $('ovWho').textContent = '🎄 Neu heute'; queueAnim('tada');
 }
-function xmasChecks() { xmasDayTick(); checkXmasNews(); checkXmasGift() }
+function xmasChecks() { xmasDayTick(); checkXmasNews(); checkXmasGift(); checkSilvester() }
 
 /* Einsteigerpfad: einmal pro Spieltag zeigen, was neu erscheint (Knöpfe, Tabs, Spiele) */
 function guideNews() {
@@ -101,7 +106,9 @@ const XMAS_FINDS = {
   x_fir: { e: '🌲', n: 'Tannenzweig', find: 1, xm: 1 }, x_snowman: { e: '⛄', n: 'Schneemann', find: 1, xm: 1 },
   x_santa: { e: '🎅', n: 'Weihnachtsmann', find: 1, xm: 1 }, x_present: { e: '🎁', n: 'Päckchen', find: 1, xm: 1 },
   x_shoot: { e: '🌠', n: 'Sternschnuppe', find: 1, xm: 1 }, x_tang: { e: '🍊', n: 'Mandarine', find: 1, xm: 1 },
-  x_ski: { e: '🎿', n: 'Ski', find: 1, xm: 1 }, x_song: { e: '🎶', n: 'Weihnachtslied', find: 1, xm: 1 }
+  x_ski: { e: '🎿', n: 'Ski', find: 1, xm: 1 }, x_song: { e: '🎶', n: 'Weihnachtslied', find: 1, xm: 1 },
+  x_party: { e: '🎉', n: 'Konfetti', find: 1, xm: 1 }, x_clover: { e: '🍀', n: 'Glücksklee', find: 1, xm: 1 },
+  x_rocket: { e: '🎆', n: 'Silvesterrakete', find: 1, xm: 1 }
 };
 const XMAS_PHRASES = [
   'Riecht ihr die Plätzchen? Mmmh!', 'Ob der Weihnachtsmann heute Nacht vorbeikommt?', 'Schaut mal, draußen schneit es!',
@@ -136,6 +143,12 @@ body.xmas.snowon #snow{display:block}
 .ck-g{border-radius:50%}
 #ckDone{display:block;margin:12px auto 0}
 .xmnew{list-style:none;margin:6px 0 10px;padding:0;text-align:left;display:inline-block}.xmnew li{margin:5px 0;font-weight:700;font-size:15px}.xmnew small{font-weight:400;color:var(--muted)}\n.legends .lg{display:block;height:64px;overflow:hidden}.legends .lg svg{width:100%;height:64px}.legends .lg i{font-style:normal;font-size:28px;line-height:64px}
+.catch-field{position:relative;height:270px;border-radius:18px;overflow:hidden;background:linear-gradient(#1f2f5a,#46659c 70%,#e8f2ff 70.5%);touch-action:none;margin:6px 0;-webkit-user-select:none;user-select:none}
+.cpip{position:absolute;left:0;bottom:6px;width:70px;will-change:transform}.cpip svg{width:100%;height:auto;display:block}.cpip.hit{opacity:.5}
+.citem{position:absolute;left:0;top:0;font-size:28px;line-height:1;will-change:transform;pointer-events:none}
+.catch-field .pt.good{color:#ffe27a}.catch-field .pt.bad{color:#ff9a9a}
+.fwbox{position:relative;height:90px;overflow:hidden}.fwk{position:absolute;font-size:34px;opacity:0;animation:fwb 1.8s ease-out infinite}
+@keyframes fwb{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:0;transform:scale(1.6)}}
 .ck-msg{min-height:26px;font-weight:800;font-size:15px;margin:4px 0}
 .ck-time{height:6px;background:#e7ede7;border-radius:6px;overflow:hidden;margin-top:4px}.ck-time i{display:block;height:100%;background:#f0b24a;width:100%}
 @media (prefers-reduced-motion:reduce){#snow{display:none!important}.garland i{animation:none}}
@@ -165,7 +178,7 @@ function checkXmasGift() {
   const v = state.v4; v.xg = v.xg || {}; if (v.xg[key]) return; v.xg[key] = 1;
   const lines = [];
   [0, 1].forEach(i => {
-    const p = state.players[i], pool = Object.keys(ITEMS).filter(k => ITEMS[k].xm && state.owned.indexOf(k) < 0);
+    const p = state.players[i], pool = Object.keys(ITEMS).filter(k => ITEMS[k].xm && state.owned.indexOf(k) < 0 && ['x_party', 'x_clover', 'x_rocket'].indexOf(k) < 0);
     addStars(25); p.stars += 25; let t = '⭐ 25';
     if (pool.length) { const id = pick(pool); addItem(id); t += ' und ' + ITEMS[id].e + ' ' + ITEMS[id].n } else { addStars(10); t += ' und noch ⭐ 10' }
     lines.push('<p><b>' + esc(p.name) + '</b>: ' + t + '</p>');
@@ -177,8 +190,13 @@ function checkXmasGift() {
 }
 
 /* ---------- Minispiel: Plätzchen verzieren ---------- */
-const XMAS_GAMES = { cookie: { name: 'Plätzchen verzieren', icon: '🍪', desc: 'Verziere Weihnachtsplätzchen genau nach Bestellung.' } };
-const XMAS_LEVEL_TEXT = { cookie: ['4 Aufträge. Die Bestellung bleibt sichtbar.', '5 Aufträge, 4 Zutaten. Die Bestellung verschwindet nach 7 Sekunden.', '6 Aufträge mit 6 Verzierungen. Bestellung nur 5 Sekunden, 45 Sekunden pro Plätzchen.'] };
+const XMAS_GAMES = {
+  cookie: { name: 'Plätzchen verzieren', icon: '🍪', desc: 'Verziere Weihnachtsplätzchen genau nach Bestellung.' },
+  catch: { name: 'Geschenke fangen', icon: '🎁', desc: 'Zieh Pip hin und her und fange fallende Geschenke. Kohle ist gefährlich!' }
+};
+const XMAS_LEVEL_TEXT = {
+  catch: ['25 Sekunden, gemütlich. Kohle zählt nicht minus.', '28 Sekunden, schneller. Kohle kostet 2 Punkte, Sterne ⭐ zählen dreifach.', '30 Sekunden, 3 Leben, flotte Geschenke. Jede Kohle kostet ein Leben.'],
+  cookie: ['4 Aufträge. Die Bestellung bleibt sichtbar.', '5 Aufträge, 4 Zutaten. Die Bestellung verschwindet nach 7 Sekunden.', '6 Aufträge mit 6 Verzierungen. Bestellung nur 5 Sekunden, 45 Sekunden pro Plätzchen.'] };
 const CK_SHAPES = {
   star: { d: 'M50 5L61 38L96 38L68 59L79 93L50 72L21 93L32 59L4 38L39 38Z', slots: [[50, 44], [50, 20], [24, 41], [76, 41], [34, 74], [66, 74]] },
   tree: { d: 'M50 5L79 42L64 42L90 72L57 72L57 94L43 94L43 72L10 72L36 42L21 42Z', slots: [[50, 32], [40, 54], [60, 54], [26, 68], [74, 68], [50, 84]] },
@@ -244,4 +262,72 @@ function cookie(level) {
   };
   if (C.limit) gInterval(() => { if (busy || over) return; left--; const el = $('ckT'); if (el) el.textContent = Math.max(0, left); if (left <= 0) submit() }, 1000);
   startRound();
+}
+
+/* ---------- Minispiel: Geschenke fangen ---------- */
+function catchGame(level) {
+  const C = [
+    { t: 25, sp: 900, v: 115, bad: .14, gold: 0, lives: 0, target: 16, pen: 0 },
+    { t: 28, sp: 700, v: 150, bad: .22, gold: .1, lives: 0, target: 30, pen: 2 },
+    { t: 30, sp: 520, v: 190, bad: .28, gold: .1, lives: 3, target: 50, pen: 0 }][level];
+  let score = 0, left = C.t, lives = C.lives, over = false, items = [], last = 0, raf = 0, px = .5;
+  ov('<h2>🎁 Geschenke fangen</h2><div class="gstat">Zeit: <b id="cTime">' + C.t + '</b> s · Punkte: <b id="cScore">0</b>' + (C.lives ? '<span class="lives" id="cLives"></span>' : '') + '</div>'
+    + '<div class="catch-field" id="cField"><div class="cpip" id="cPip">' + creatureSVG({ stage: Math.min(3, state.stage || 0), m: 'joy', sl: false, dirty: false, uid: 'cg' }) + '</div></div>'
+    + '<p class="notice">Zieh Pip hin und her. Fange 🎁 🍪 und ⭐, weiche der Kohle 🌑 aus!</p>');
+  const field = $('cField'), pipEl = $('cPip');
+  function upd() { $('cScore').textContent = score; if (C.lives) $('cLives').textContent = '❤️'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, C.lives - lives)) }
+  function move(e) { const r = field.getBoundingClientRect(); px = Math.max(.08, Math.min(.92, (e.clientX - r.left) / r.width)); if (e.cancelable) e.preventDefault() }
+  field.addEventListener('pointerdown', move); field.addEventListener('pointermove', move);
+  function pt(x, y, txt, cls) { const p = document.createElement('span'); p.className = 'pt ' + cls; p.textContent = txt; p.style.left = x + 'px'; p.style.top = y + 'px'; field.appendChild(p); gTimer(() => { if (p.parentNode) p.parentNode.removeChild(p) }, 750) }
+  function spawn() {
+    if (over) return;
+    const r = Math.random(), bad = r < C.bad, gold = !bad && r < C.bad + C.gold, W = field.clientWidth;
+    const el = document.createElement('span'); el.className = 'citem'; el.textContent = bad ? '🌑' : gold ? '⭐' : pick(['🎁', '🎁', '🍪']);
+    field.appendChild(el); items.push({ el, x: 6 + Math.random() * (W - 40), y: -30, k: bad ? 'b' : gold ? 'g' : 'n', f: Math.random() * .3 });
+  }
+  function end(text) { over = true; cancelAnimationFrame(raf); stopGame(); gTimer(() => finishGame('catch', level, score / C.target, text + ' (' + score + ' Punkte, Ziel ' + C.target + ')'), 300) }
+  function frame(ts) {
+    if (over || !document.body.contains(field)) return;
+    const dt = Math.min(.05, ((ts - last) / 1000) || 0); last = ts;
+    const W = field.clientWidth, H = field.clientHeight, pipX = px * W, top = H - 56;
+    pipEl.style.transform = 'translate3d(' + Math.round(pipX - 35) + 'px,0,0)';
+    items = items.filter(it => {
+      it.y += C.v * (.85 + it.f) * dt; it.el.style.transform = 'translate3d(' + Math.round(it.x) + 'px,' + Math.round(it.y) + 'px,0)';
+      if (it.y + 28 >= top && it.y <= H - 8 && Math.abs(it.x + 14 - pipX) < 38) {
+        if (it.k === 'b') {
+          score = Math.max(0, score - C.pen); pt(it.x, H - 70, C.pen ? '−' + C.pen : 'Autsch', 'bad');
+          if (C.lives) { lives--; if (lives <= 0) { upd(); if (it.el.parentNode) it.el.parentNode.removeChild(it.el); end('Alle Leben sind weg.'); return false } }
+          pipEl.classList.add('hit'); gTimer(() => pipEl.classList.remove('hit'), 300);
+        } else { const g = it.k === 'g' ? (level ? 3 : 2) : 1; score += g; pt(it.x, H - 70, '+' + g, 'good') }
+        upd(); if (it.el.parentNode) it.el.parentNode.removeChild(it.el); return false;
+      }
+      if (it.y > H) { if (it.el.parentNode) it.el.parentNode.removeChild(it.el); return false }
+      return true;
+    });
+    if (!over) raf = requestAnimationFrame(frame);
+  }
+  upd(); gInterval(spawn, C.sp); spawn();
+  gInterval(() => { left--; $('cTime').textContent = left; if (left <= 0 && !over) end('Die Zeit ist um.') }, 1000);
+  raf = requestAnimationFrame(frame);
+}
+
+/* ---------- Silvester und Neujahr (31. Dezember und 1. Januar) ---------- */
+function checkSilvester() {
+  if (!state.hatched || !xmas() || overlayOpen()) return;
+  const d = new Date(); let key = null;
+  if (XM_FORCE === 'silv') key = 'test-silv'; else if ((d.getMonth() === 11 && d.getDate() === 31) || (d.getMonth() === 0 && d.getDate() === 1)) key = 'silv' + (d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear());
+  if (!key) return;
+  const v = state.v4; v.xg = v.xg || {}; if (v.xg[key]) return; v.xg[key] = 1;
+  const lines = [];
+  [0, 1].forEach(i => {
+    const p = state.players[i], pool = Object.keys(ITEMS).filter(k => ['x_party', 'x_clover', 'x_rocket'].indexOf(k) >= 0 && state.owned.indexOf(k) < 0);
+    addStars(20); p.stars += 20; let t = '⭐ 20';
+    if (pool.length) { const id = pick(pool); addItem(id); t += ' und ' + ITEMS[id].e + ' ' + ITEMS[id].n } else { addStars(10); t += ' und noch ⭐ 10' }
+    lines.push('<p><b>' + esc(p.name) + '</b>: ' + t + '</p>');
+  });
+  log('Silvester: ' + state.name + ' hat ein Feuerwerk für euch gezündet! Frohes neues Jahr!');
+  checkProgress(); queueAnim('tada');
+  const fw = ['🎆', '🎇', '✨', '🎉', '🎆', '🎇'].map((e, i) => '<span class="fwk" style="left:' + (8 + (i * 17) % 80) + '%;top:' + (6 + (i * 23) % 46) + '%;animation-delay:' + (i * .35).toFixed(2) + 's">' + e + '</span>').join('');
+  ov('<div class="result"><div class="fwbox">' + fw + '</div><h2>🎆 Frohes neues Jahr!</h2><p>' + esc(state.name) + ' hat ein Feuerwerk für euch gezündet und etwas Glück mitgebracht:</p>' + lines.join('') + '<button class="bigbtn" data-xclose="1">Auf ein tolles Jahr!</button></div>');
+  $('ovWho').textContent = '🎆 Silvester'; render();
 }

@@ -1,6 +1,15 @@
-PIP POCKET PET V4.4 – KOSTENLOS, OFFLINE, ERWEITERBAR
+PIP POCKET PET V4.5 – KOSTENLOS, OFFLINE, ERWEITERBAR
 
-WAS IST NEU IN V4.4: ALLES KOMMT NACH UND NACH (EINSTEIGERPFAD)
+WAS IST NEU IN V4.5: AKKU, SPASSECKE UND MEHR WEIHNACHTEN
+- Akku-Anzeige: Der echte Akkustand des Handys ist Pips Akku (🔋 im Hauptbild, ab Spieltag 2). Unter 15 Prozent wird Pip müde und blass, bei 5 Prozent oder weniger (und ohne Ladekabel) schläft Pip und kann nichts mehr tun. Steckt man das Handy ein, freut sich Pip: einmal pro Stunde gibt es Energie, einmal am Tag 2 Sterne (Erfolg "Stromer"). Im Tab Setup lässt sich die Anzeige ausschalten. Handys oder Browser, die den Akkustand nicht melden, zeigen nichts an (der Hinweis steht dann im Setup). Der Akkustand wird nur gelesen und nie gespeichert oder gesendet. Zum Testen die Adresse mit ?bat=15 (Prozent), ?bat=3 oder ?bat=60c (c = lädt) öffnen.
+- Spaßecke (😂, ab Spieltag 5, bei alten Spielständen sofort): Witze, Rätsel und Zungenbrecher mit Pip, ein Spaßbuch mit allem, was man schon gesehen hat, und je Runde 1 Stern (die ersten 4 am Tag). Dazu Erfolge "Spaßvogel".
+- Kitzeln: Schnell mehrmals auf Pip tippen, dann kichert Pip (einmal am Tag 1 Stern, Erfolg "Kitzelmeister").
+- Kleine Ereignisse: Ab und zu hat Pip Schluckauf, niest, tanzt, pustet Seifenblasen, fliegt oder ruft ein Echo. Ein Knopf erscheint oben links im Zimmer. Schnell antippen, dann gibt es einen Stern (bis zu 5 am Tag, Erfolg "Retter in der Not").
+- Weihnachten ausgebaut: Der Plan hat jetzt 18 Tage. Neu sind Kakao-Tisch, Weihnachtskamin, Sternen-Stehlampe, Rentier, Frostfenster und Nussknacker, die Outfits Bommelmütze und Schnurrbart, und das Minispiel "Geschenke fangen" (Stufen ab Weihnachtstag 5, 9 und 13, Erfolg "Geschenkefänger"). Weihnachtsschätze: jetzt 13.
+- Silvester: Die letzten Plan-Tage bringen Partyhut, Sternchen-Brille, Fliege, Luftballons, Glücksschwein, Feuerwerkshimmel und Feuerwerksraketen. Am 31. Dezember und 1. Januar zündet Pip ein Feuerwerk und schenkt jedem Kind 20 Sterne und einen Silvesterschatz (Konfetti, Glücksklee, Silvesterrakete). Zum Testen ?xmas=silv.
+- Neue Datei fun.js (Akku, Spaßecke, Kitzeln, Ereignisse). Die Zahlen zum Anpassen stehen oben in den Listen JOKES, RIDDLES, TWISTERS, FUN_EVENTS (fun.js), XM_PLAN und XM_GAMES_DAY (xmas.js) und UI_DAY (progress.js).
+
+WAS KAM IN V4.4 DAZU: ALLES KOMMT NACH UND NACH (EINSTEIGERPFAD)
 - Bei einem neuen Spiel ist am ersten Tag nur das Nötigste zu sehen: Füttern, Streicheln, Waschen, Schlafen und das Tagebuch. Jeden Spieltag kommt etwas dazu: Tag 2 Toben, Umarmen und Tagesaufgaben, Tag 3 Geschenk, Minispiele (zuerst nur Memory) und "Über Pip", Tag 4 Zimmer gestalten, Tag 6 Ziele, Tag 8 Team.
 - Minispiele nacheinander: Memory Tag 3, Käferfang Tag 5, Rechen-Snack Tag 7, Farbenecho Tag 9. Spielstufen: Leicht von Anfang an, Mittel ab Tag 8, Schwer ab Tag 12. Noch nicht freigeschaltete Spiele und Stufen sind unsichtbar.
 - Jeden neuen Spieltag erscheint beim Öffnen die Meldung "Neu heute". Die Tagesaufgaben passen sich an: Es kommen nur Aufgaben vor, die schon freigeschaltet sind.
@@ -80,7 +89,9 @@ DATEIEN
 - progress.js: Spieltage, Freischaltplan, Tagesaufgaben, Erfolge, Sammelalbum.
 - species.js: Zeichnungen aller Tierarten (hier neue Arten ergänzen, mit Bewegungsstil).
 - manifest.json: Installationsdaten (App-Name, Icons).
-- sw.js: Offline-Cache (Cache-Name v8).
+- fun.js: Akku-Anzeige, Spaßecke, Kitzeln und kleine Ereignisse.
+- xmasdeco.js: Weihnachtsmöbel, Wände und Outfits.
+- sw.js: Offline-Cache (Cache-Name v13).
 - icon.svg, icon-192.png, icon-512.png: App-Symbol. Die PNGs braucht Chrome für die Installation.
 
 AUF DEM PC TESTEN
@@ -89,7 +100,7 @@ AUF DEM PC TESTEN
 3. Für den Offline-Cache: Im Ordner "python -m http.server 8000" starten und http://localhost:8000 öffnen.
 
 AUF DAS HONOR 6X BRINGEN (GITHUB PAGES, KOSTENLOS)
-1. Alle Dateien (index.html, species.js, room.js, progress.js, xmas.js, roomedit.js, manifest.json, sw.js, icon.svg, icon-192.png, icon-512.png) in das bestehende Repository pip-pocket-pet hochladen und die alten ersetzen. Wichtig: direkt in den Hauptordner, nicht in einen Unterordner.
+1. Alle Dateien (index.html, species.js, room.js, progress.js, xmas.js, xmasdeco.js, fun.js, roomedit.js, manifest.json, sw.js, icon.svg, icon-192.png, icon-512.png) in das bestehende Repository pip-pocket-pet hochladen und die alten ersetzen. Wichtig: direkt in den Hauptordner, nicht in einen Unterordner.
 2. Unter Settings > Pages muss weiterhin "Deploy from a branch", main, /(root) eingestellt sein.
 3. Eine Minute warten, bis die Seite veröffentlicht ist.
 4. Am Handy mit WLAN die Adresse in Chrome öffnen, komplett laden lassen, dann Menü (drei Punkte) > App installieren / Zum Startbildschirm.

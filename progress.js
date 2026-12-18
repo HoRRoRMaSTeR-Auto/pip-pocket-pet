@@ -15,8 +15,8 @@ const GAME_DAY = { memory: 1, bugs: 1, math: 1, echo: 4 };
    Bei einem neuen Spiel ist am Anfang nur das Nötigste zu sehen. Jeden Spieltag kommt etwas dazu.
    Schalter: state.v4.guide ('on' | 'off', im Tab Setup). Alte Spielstände starten mit 'off' (alles sichtbar).
    Zum Anpassen: UI_DAY (Knöpfe, Karten, Tabs), GUIDE_GAME_DAY (Spiele), GUIDE_LEVEL_DAY (Stufen). */
-const UI_DAY = { feed: 1, pet: 1, clean: 1, sleep: 1, play: 2, hug: 2, today: 2, gift: 3, games: 3, about: 3, room: 4, goals: 6, team: 8 };
-const UI_NAME = { play: '⚽ Toben', hug: '🤗 Umarmen', today: '🎯 Tagesaufgaben', gift: '🎁 Geschenk', games: '🎮 Minispiele', about: '✨ Über Pip und Wachstum', room: '🏠 Zimmer gestalten', goals: '🏆 Ziele und Erfolge', team: '👥 Team' };
+const UI_DAY = { feed: 1, pet: 1, clean: 1, sleep: 1, play: 2, hug: 2, today: 2, gift: 3, games: 3, about: 3, room: 4, goals: 6, team: 8, battery: 2, fun: 5 };
+const UI_NAME = { play: '⚽ Toben', hug: '🤗 Umarmen', today: '🎯 Tagesaufgaben', gift: '🎁 Geschenk', games: '🎮 Minispiele', about: '✨ Über Pip und Wachstum', room: '🏠 Zimmer gestalten', goals: '🏆 Ziele und Erfolge', team: '👥 Team', battery: '🔋 Akku-Anzeige', fun: '😂 Spaßecke (Witze, Rätsel, Zungenbrecher)' };
 const GUIDE_GAME_DAY = { memory: 3, bugs: 5, math: 7, echo: 9 };
 const GUIDE_LEVEL_DAY = [1, 8, 12];
 const guideOn = () => !!(state.v4 && state.v4.guide !== 'off');
@@ -25,7 +25,7 @@ const gameDayOf = k => (guideOn() ? GUIDE_GAME_DAY : GAME_DAY)[k] || 1;
 const levelDayOf = i => (guideOn() ? GUIDE_LEVEL_DAY : LEVEL_DAY)[i];
 function guideNames(day) {
   const out = [];
-  Object.keys(UI_DAY).forEach(f => { if (UI_DAY[f] === day && day > 1) out.push(UI_NAME[f]) });
+  Object.keys(UI_DAY).forEach(f => { if (UI_DAY[f] === day && day > 1 && (f !== 'battery' || BAT.ok)) out.push(UI_NAME[f]) });
   Object.keys(GUIDE_GAME_DAY).forEach(g => { if (GUIDE_GAME_DAY[g] === day) out.push('🎲 Spiel: ' + GAMES[g].name) });
   GUIDE_LEVEL_DAY.forEach((d, i) => { if (d === day && i > 0) out.push('🎚 Spielstufe ' + LEVELS[i].n) });
   return out;
@@ -97,8 +97,8 @@ const EXTRA_FINDS = {
 function dayNo() { return (state.v4 && state.v4.days) || 1 }
 function unlockDay(k) { const d = catalogDef(k); if (d && d.xm) return 1; return (d && d.price === 0 && !d.trophy) ? 1 : (UNLOCK[k] || 1) }
 function isUnlocked(k) { const d = catalogDef(k); if (!d) return false; if (d.trophy) return state.owned.indexOf(k) >= 0; if (d.xm) return isOwned(k) || (xmas() && xmasReached(k)); return isOwned(k) || dayNo() >= unlockDay(k) }
-const levelOpen = (i, key) => key === 'cookie' ? xmasLevelOpen(i) : dayNo() >= levelDayOf(i);
-const gameOpen = k => k === 'cookie' ? (xmas() && xmasGameOpen() && uiOn('games')) : (uiOn('games') && dayNo() >= gameDayOf(k));
+const levelOpen = (i, key) => isXmGame(key) ? xmasLevelOpen(i, key) : dayNo() >= levelDayOf(i);
+const gameOpen = k => isXmGame(k) ? (xmas() && xmasGameOpen(k) && uiOn('games')) : (uiOn('games') && dayNo() >= gameDayOf(k));
 function parseDay(k) { const p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]) }
 function addStars(n) { state.stars += n; state.v4.earned += n }
 /* Wachstumspunkte, aber höchstens EXP_CAP pro Tag, damit Pip nicht an einem Tag groß gespielt werden kann */
@@ -209,9 +209,14 @@ tier('room', '🏠', 'Einrichter', '# Möbel, Wände oder Böden besitzen', owne
 tier('legend', '👑', 'Legendensammler', 'Mit # Tierarten die Stufe Legende erreichen', () => state.v4.legends.length, [1, 3, 8], [20, 50, 150]);
 tier('gen', '🥚', 'Neue Runde', 'Die Runde # erreichen', () => state.v4.gen || 1, [2, 3, 5], [20, 40, 80]);
 tier('g_cookie', '🍪', 'Plätzchenbäcker', '# Plätzchen-Spiele spielen (Weihnachtszeit)', cnt('g_cookie'), [3, 12], [10, 25]);
-tier('xmasfind', '🎄', 'Weihnachtsschätze', '# Weihnachtsschätze finden (Weihnachtszeit)', xmasCount, [3, 6, 10], [8, 15, 30]);
+tier('g_catch', '🎁', 'Geschenkefänger', '# Geschenke-Fang-Spiele spielen (Weihnachtszeit)', cnt('g_catch'), [3, 12], [10, 25]);
+tier('xmasfind', '🎄', 'Weihnachtsschätze', '# Weihnachtsschätze finden (Weihnachtszeit)', xmasCount, [3, 6, 10, 13], [8, 15, 30, 40]);
 tier('xmasgift', '🎁', 'Frohe Weihnachten', 'Die Bescherung von Pip erleben', () => Object.keys(state.v4.xg || {}).length, [1], [20]);
-const SEASON_FAMS = ['g_cookie', 'xmasfind', 'xmasgift'];
+const SEASON_FAMS = ['g_cookie', 'g_catch', 'xmasfind', 'xmasgift'];
+tier('charge', '🔌', 'Stromer', 'Das Handy # Mal für Pip anstecken', cnt('charge'), [3, 10, 30], [4, 10, 25]);
+tier('fun', '😂', 'Spaßvogel', '# Runden in der Spaßecke spielen', cnt('fun'), [5, 20, 60], [4, 10, 25]);
+tier('tickle', '😆', 'Kitzelmeister', 'Pip # Mal zum Lachen kitzeln', cnt('tickle'), [3, 10, 30], [3, 8, 20]);
+tier('evt', '🎭', 'Retter in der Not', '# lustige Pip-Ereignisse meistern', cnt('evt'), [3, 10, 30], [4, 10, 25]);
 tier('edit', '🎨', 'Innenarchitekt', 'Das Zimmer # Mal umgestalten', cnt('edit'), [3, 15, 40], [3, 8, 20]);
 
 function checkProgress() {
