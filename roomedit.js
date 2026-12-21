@@ -214,7 +214,7 @@
     const d = catalogDef(k);
     if (!isUnlocked(k)) { toast(d.trophy ? 'Diese Trophäe bekommt ihr für einen Erfolg (Tab Ziele).' : (d.xm ? '🎄 Das gibt es nur in der Weihnachtszeit.' : '🔒 Das gibt es ab Spieltag ' + unlockDay(k) + '. Noch ' + (unlockDay(k) - dayNo()) + ' Tag(e)!')); return false }
     if (state.stars < d.price) { toast('Dafür fehlen noch ' + (d.price - state.stars) + ' ⭐ – spielt ein Minispiel!'); return false }
-    state.stars -= d.price; state.owned.push(k); log(kid() + ' hat „' + d.name + '“ gekauft.'); toast('Gekauft: ' + d.name + ' 🎉');
+    state.stars -= d.price; state.owned.push(k); if (typeof noteSpend === 'function') noteSpend(d.price); log(kid() + ' hat „' + d.name + '“ gekauft.'); toast('Gekauft: ' + d.name + ' 🎉');
     return true;
   }
   function onBody(ev) {

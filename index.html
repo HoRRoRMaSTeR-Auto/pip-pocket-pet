@@ -304,6 +304,7 @@ textarea{max-width:none;font-size:12px}
   <button class="tab active" data-tab="diary"><span>📔</span>Tagebuch</button>
   <button class="tab" data-tab="room"><span>🏠</span>Zimmer</button>
   <button class="tab" data-tab="goals"><span>🏆</span>Ziele</button>
+  <button class="tab" data-tab="shop"><span>🏪</span>Laden</button>
   <button class="tab" data-tab="team"><span>👥</span>Team</button>
   <button class="tab" data-tab="settings"><span>⚙️</span>Setup</button>
  </div>
@@ -315,6 +316,7 @@ textarea{max-width:none;font-size:12px}
   <button class="bigbtn" id="wardOpen" type="button" style="width:100%;margin:8px 0 0;background:#f6e3ef;color:var(--ink)">👕 Kleiderschrank</button>
  </div>
  <div id="goalsPanel" class="panel"><div id="goalsBody"></div></div>
+ <div id="shopPanel" class="panel"><div id="shopBody"></div></div>
  <div id="teamPanel" class="panel"><div id="teamBody"></div></div>
  <div id="settingsPanel" class="panel">
   <div class="settingsline"><label for="rename">Name des Haustiers</label><input id="rename" maxlength="16" placeholder="Pip"></div>
@@ -363,6 +365,8 @@ textarea{max-width:none;font-size:12px}
 <script src="progress.js"></script>
 <script src="xmas.js"></script>
 <script src="fun.js"></script>
+<script src="shopitems.js"></script>
+<script src="shop.js"></script>
 <script>
 /* PIP V3 – Zustand, Regeln, Darstellung, Aktionen, Minispiele.
    SAVE_KEY bleibt absichtlich gleich, damit alte Spielstände (V1/V2) weiterlaufen. */
@@ -388,7 +392,7 @@ const ITEMS={
  picture:{e:'🖼️',n:'Bild',price:12},music:{e:'🎵',n:'Musik',price:12},teddy:{e:'🐻',n:'Plüschbär',price:15},
  fish:{e:'🐠',n:'Fisch',price:18},telescope:{e:'🔭',n:'Fernrohr',price:20}
 };
-Object.assign(ITEMS,EXTRA_FINDS,XMAS_FINDS);
+Object.assign(ITEMS,EXTRA_FINDS,XMAS_FINDS,SHOP_ITEMS);
 Object.keys(ITEMS).forEach(k=>{if(ITEMS[k].price)ITEMS[k].price=Math.round(ITEMS[k].price*PRICE_MULT)});
 const OLD_FINDS={'a shiny pebble':'pebble','a little feather':'feather','a tiny leaf':'leaf','a button':'button','a star-shaped doodle':'doodle','a tiny flower':'flower','a paper crown':'crown','a warm scarf':'scarf','a smooth pebble':'pebble'};
 const STAGE_NAMES=['Baby','Kleiner Freund','Abenteurer','Weiser Freund','Legende'];
@@ -523,7 +527,7 @@ function applyGuide(){
  const sh=(el,on)=>{if(el)el.style.display=on?'':'none'};
  ['feed','pet','clean','sleep','play','hug','gift'].forEach(a=>sh(document.querySelector('[data-action='+a+']'),uiOn(a)));
  sh($('gamesBtn'),uiOn('games'));sh($('funBtn'),uiOn('fun'));$('gamesBtn').style.gridColumn=uiOn('fun')?'1 / -1':'';sh($('todayCard'),uiOn('today'));sh($('aboutCard'),uiOn('about'));sh($('editBtn'),uiOn('room'));
- ['room','goals','team'].forEach(t=>sh(document.querySelector('.tab[data-tab='+t+']'),uiOn(t)));
+ ['room','goals','shop','team'].forEach(t=>sh(document.querySelector('.tab[data-tab='+t+']'),uiOn(t)));
  const act=document.querySelector('.tab.active');
  if(act&&act.style.display==='none'){const d=document.querySelector('.tab[data-tab=diary]');if(d)d.click()}
  setVal('guideSel',state.v4.guide==='off'?'off':'on');
@@ -552,7 +556,7 @@ function render(){
  else{$('growB').style.width='100%';$('growN').textContent='Legende 🌟'}
  $('growLabel').textContent='✨ '+stageName();
  $('diary').innerHTML=state.diary.map(e=>`<p>${esc(e.text)} <span class="notice">· ${new Date(e.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></p>`).join('');
- renderBat();renderRoomSummary();renderTeam();renderToday();renderGoals();
+ renderBat();renderRoomSummary();renderTeam();renderToday();renderGoals();renderShop();shopTick();
  setVal('xmasSel',state.v4.xmasMode||'auto');setVal('snowSel',state.v4.snow===false?'0':'1');setVal('rename',state.name);setVal('speciesSel',state.species);setVal('rn0',state.players[0].name);setVal('rn1',state.players[1].name);
  $('ageLabel').textContent=ageDays()+(ageDays()===1?' Tag':' Tage');$('stageLabel').textContent=stageName();
  save();
@@ -812,7 +816,7 @@ function finishGame(key,level,perf,detail){
  stopGame();applyTime();
  perf=clamp(perf,0,1);
  const L=LEVELS[level],tooMany=((state.v4.q&&state.v4.q.prog.game)||0)>=GAME_STAR_CAP;
- let stars=Math.max(1,Math.round(perf*L.max));if(tooMany)stars=1;
+ let stars=Math.max(1,Math.round(perf*L.max));if(tooMany)stars=1;let boosted=false;if(!tooMany&&shopBoostUse()){stars*=2;boosted=true}
  state.stats.energy=clamp(state.stats.energy-L.cost);state.stats.hunger=clamp(state.stats.hunger-3);state.stats.happiness=clamp(state.stats.happiness+4+stars*2);
  addExp(2+stars);addStars(stars);
  const pl=state.players[currentCare];pl.stars+=stars;pl.games=(pl.games||0)+1;
@@ -823,7 +827,7 @@ function finishGame(key,level,perf,detail){
  queueAnim(perf>=.6?'tada':'hop');
  credit();track('game');track('g_'+key);if(stars>=4)track('star4');if(perf>=.95)track('perfect');if(level===2&&perf>=.6)track('hard');checkGrowth();checkProgress();render();
  const title=perf>=.95?'Perfekt! 🎉':perf>=.6?'Geschafft! 🎉':'Gut gekämpft! 💪';
- ov(`<div class="result"><h2>${title}</h2><div class="bigstars${stars>5?' small':''}">${'⭐'.repeat(stars)}</div><p>${esc(detail)}</p>${isBest?'<p><b>Neuer Rekord! 🏆</b></p>':''}${tooMany?'<p class="notice">Heute habt ihr schon viel gespielt. Jetzt gibt es nur noch 1 ⭐ pro Spiel. Pip freut sich auch über Streicheln! Morgen gibt es wieder mehr.</p>':''}${extra}<button class="bigbtn" data-game="${key}" data-level="${level}">Nochmal</button>${perf>=.85&&level<2&&levelOpen(level+1)?`<button class="bigbtn" data-game="${key}" data-level="${level+1}">Eine Stufe schwerer 🔥</button>`:''}<button class="bigbtn" data-back="1">Zurück</button></div>`);
+ ov(`<div class="result"><h2>${title}</h2><div class="bigstars${stars>5?' small':''}">${'⭐'.repeat(stars)}</div><p>${esc(detail)}</p>${boosted?'<p><b>✨ Sternen-Doppel!</b></p>':''}${isBest?'<p><b>Neuer Rekord! 🏆</b></p>':''}${tooMany?'<p class="notice">Heute habt ihr schon viel gespielt. Jetzt gibt es nur noch 1 ⭐ pro Spiel. Pip freut sich auch über Streicheln! Morgen gibt es wieder mehr.</p>':''}${extra}<button class="bigbtn" data-game="${key}" data-level="${level}">Nochmal</button>${perf>=.85&&level<2&&levelOpen(level+1)?`<button class="bigbtn" data-game="${key}" data-level="${level+1}">Eine Stufe schwerer 🔥</button>`:''}<button class="bigbtn" data-back="1">Zurück</button></div>`);
 }
 
 /* ----- Memory ----- */
@@ -1044,7 +1048,7 @@ $('reset').addEventListener('click',()=>{
 });
 
 /* Start */
-funInit();xmasInit();initHatchForm();applyTime();checkGrowth();render();setTimeout(dayChecks,1500);idleT=setTimeout(idleTick,2500);
+funInit();shopInit();xmasInit();initHatchForm();applyTime();checkGrowth();render();setTimeout(dayChecks,1500);idleT=setTimeout(idleTick,2500);
 setInterval(()=>{if(!$('overlay').classList.contains('show')){applyTime();render();dayChecks()}},60000);
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 </script>
