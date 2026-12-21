@@ -1,19 +1,6 @@
-PIP POCKET PET V4.6 – KOSTENLOS, OFFLINE, ERWEITERBAR
+PIP POCKET PET V4.5 – KOSTENLOS, OFFLINE, ERWEITERBAR
 
-WAS IST NEU IN V4.6: PIPS LADEN (STERNE AUSGEBEN, GAMIFICATION)
-- Neuer Tab "🏪 Laden" (im Einsteigerpfad ab Spieltag 7, bei alten Spielständen sofort). Ein Tipp auf das ⭐ oben öffnet ihn auch. Ein roter Punkt am Tab zeigt, wenn es etwas Neues gibt (Glücksrad, neue Angebote).
-- Wochenangebote: Jede Woche gibt es 4 neue Sachen mit Countdown ("Letzter Tag!"). Dazu kommen rund 57 Sammelstücke (Emojis, kommen als Kleinteile ins Zimmer) und 10 neue Outfits für Pip (Goldkrone, Zauberhut, Piratenhut, Sonnenbrille, Perlenkette und mehr), die es nur im Laden gibt. Seltenheiten: Gewöhnlich (24 ⭐), Selten (55 ⭐), Episch (130 ⭐, ab Woche 3), Legendär (320 ⭐, ab Woche 6). So kommen regelmäßig neue Sachen dazu.
-- Tagesangebote: Jeden Tag 2 bis 4 Möbel, Wände oder Böden aus dem Zimmer-Katalog mit 25 % Rabatt.
-- Überraschungsboxen: Bronze (30 ⭐), Silber (80 ⭐, ab Rang Stammkunde), Gold (170 ⭐, ab Rang Goldkunde). Die Chancen werden offen angezeigt. Höchstens 3 bezahlte Boxen am Tag (jede weitere am Tag kostet 50 % mehr). Nach 6 Boxen ohne Episches kommt garantiert eins. Doppelte geben 40 % des Preises zurück.
-- Glücksrad: einmal am Tag gratis (1 bis 12 ⭐, manchmal Serien-Schutz oder eine Gratis-Box).
-- Serien-Schutz (40 ⭐, höchstens 2): rettet die Serie (Tage in Folge), wenn 1 oder 2 Tage ausgefallen sind. Sternen-Doppel (45 ⭐): die nächsten 3 Minispiele bringen doppelt viele Sterne.
-- Sammelserien: 8 Serien mit je 5 Teilen (Pips Band, Unterwasser, Zirkus, Weltraum, Naschwerk, Bauernhof, Fahrzeuge, Sportfest). Komplett = 70 ⭐ Bonus.
-- Ladenrang (nach ausgegebenen Sternen: Neukunde, Stammkunde, Silber, Gold, Platin, Diamant): mehr Tagesangebote, mehr Wochenplätze, neue Boxen, eine Gratis-Box bei jedem Aufstieg. Stempelkarte: Jeder Einkauf ab 15 ⭐ gibt einen Stempel, 8 Stempel = Gratis-Bronze-Box. Wunschzettel: Ein Wunsch wird mit Fortschrittsbalken angezeigt, dazu kommt eine Meldung, wenn die Sterne reichen.
-- Alle Käufe zählen für Rang und Stempel, auch die im Zimmer-Editor und im Kleiderschrank. Neue Erfolge: Shopper, Box-Öffner, Glückskind, Serienmeister, Ladenrang, Serienretter.
-- PREISE: Alles Dauerhafte im Spiel zu kaufen (Zimmer-Katalog, Outfits, Laden) kostet zusammen etwa 7.500 ⭐. In 100 Tagen verdienen die Kinder grob 2.700 ⭐ (wenig spielen, ca. 18 ⭐ am Tag), 4.500 ⭐ (regelmäßig, ca. 35 am Tag) oder 6.300 ⭐ (sehr eifrig, ca. 52 am Tag), jeweils mit Erfolgen und Glücksrad. Dazu kommen Dinge, die Sterne nur verbrauchen (Boxen, Boosts), und die Wochenauswahl begrenzt, was man wann kaufen kann. Wer alles will, braucht also deutlich länger als 100 Tage. Die Zahlen stehen oben in shop.js und shopitems.js (SHOP_RAR, SHOP_BOX, SHOP_SHIELD, SHOP_BOOST, SHOP_RANKS) und lassen sich leicht ändern.
-- Neue Sachen für den Laden: einfach in SHOP_ITEMS oder SHOP_OUTFITS (shopitems.js) einen Eintrag ergänzen, die Anleitung steht oben in der Datei. Neue Dateien: shop.js, shopitems.js.
-
-WAS KAM IN V4.5 DAZU: AKKU, SPASSECKE UND MEHR WEIHNACHTEN
+WAS IST NEU IN V4.5: AKKU, SPASSECKE UND MEHR WEIHNACHTEN
 - Akku-Anzeige: Der echte Akkustand des Handys ist Pips Akku (🔋 im Hauptbild, ab Spieltag 2). Unter 15 Prozent wird Pip müde und blass, bei 5 Prozent oder weniger (und ohne Ladekabel) schläft Pip und kann nichts mehr tun. Steckt man das Handy ein, freut sich Pip: einmal pro Stunde gibt es Energie, einmal am Tag 2 Sterne (Erfolg "Stromer"). Im Tab Setup lässt sich die Anzeige ausschalten. Handys oder Browser, die den Akkustand nicht melden, zeigen nichts an (der Hinweis steht dann im Setup). Der Akkustand wird nur gelesen und nie gespeichert oder gesendet. Zum Testen die Adresse mit ?bat=15 (Prozent), ?bat=3 oder ?bat=60c (c = lädt) öffnen.
 - Spaßecke (😂, ab Spieltag 5, bei alten Spielständen sofort): Witze, Rätsel und Zungenbrecher mit Pip, ein Spaßbuch mit allem, was man schon gesehen hat, und je Runde 1 Stern (die ersten 4 am Tag). Dazu Erfolge "Spaßvogel".
 - Kitzeln: Schnell mehrmals auf Pip tippen, dann kichert Pip (einmal am Tag 1 Stern, Erfolg "Kitzelmeister").
@@ -102,10 +89,9 @@ DATEIEN
 - progress.js: Spieltage, Freischaltplan, Tagesaufgaben, Erfolge, Sammelalbum.
 - species.js: Zeichnungen aller Tierarten (hier neue Arten ergänzen, mit Bewegungsstil).
 - manifest.json: Installationsdaten (App-Name, Icons).
-- shop.js und shopitems.js: Pips Laden (Angebote, Boxen, Glücksrad, Serien, Rang) und die Sachen, die es nur dort gibt.
 - fun.js: Akku-Anzeige, Spaßecke, Kitzeln und kleine Ereignisse.
 - xmasdeco.js: Weihnachtsmöbel, Wände und Outfits.
-- sw.js: Offline-Cache (Cache-Name v14).
+- sw.js: Offline-Cache (Cache-Name v13).
 - icon.svg, icon-192.png, icon-512.png: App-Symbol. Die PNGs braucht Chrome für die Installation.
 
 AUF DEM PC TESTEN
@@ -114,7 +100,7 @@ AUF DEM PC TESTEN
 3. Für den Offline-Cache: Im Ordner "python -m http.server 8000" starten und http://localhost:8000 öffnen.
 
 AUF DAS HONOR 6X BRINGEN (GITHUB PAGES, KOSTENLOS)
-1. Alle Dateien (index.html, species.js, room.js, progress.js, xmas.js, xmasdeco.js, fun.js, shopitems.js, shop.js, roomedit.js, manifest.json, sw.js, icon.svg, icon-192.png, icon-512.png) in das bestehende Repository pip-pocket-pet hochladen und die alten ersetzen. Wichtig: direkt in den Hauptordner, nicht in einen Unterordner.
+1. Alle Dateien (index.html, species.js, room.js, progress.js, xmas.js, xmasdeco.js, fun.js, roomedit.js, manifest.json, sw.js, icon.svg, icon-192.png, icon-512.png) in das bestehende Repository pip-pocket-pet hochladen und die alten ersetzen. Wichtig: direkt in den Hauptordner, nicht in einen Unterordner.
 2. Unter Settings > Pages muss weiterhin "Deploy from a branch", main, /(root) eingestellt sein.
 3. Eine Minute warten, bis die Seite veröffentlicht ist.
 4. Am Handy mit WLAN die Adresse in Chrome öffnen, komplett laden lassen, dann Menü (drei Punkte) > App installieren / Zum Startbildschirm.

@@ -206,7 +206,7 @@ function outfitOwned(k) { return state.owned.indexOf(k) >= 0 }
     OUTFIT_SLOTS.forEach(sl => {
       const worn = state.v4.outfit[sl[0]] || '';
       h += '<h4>' + sl[1] + '</h4><div class="wdgrid"><button type="button" class="wdtile' + (worn ? '' : ' on') + '" data-slot="' + sl[0] + '" data-o=""><span class="none">🚫</span><span class="nm">Nichts</span></button>';
-      Object.keys(OUTFITS).filter(k => OUTFITS[k].slot === sl[0] && xmasShown(k) && (!OUTFITS[k].shop || outfitOwned(k))).forEach(k => {
+      Object.keys(OUTFITS).filter(k => OUTFITS[k].slot === sl[0] && xmasShown(k)).forEach(k => {
         const O = OUTFITS[k], own = outfitOwned(k), lock = !own && !xmas(), on = worn === k;
         h += '<button type="button" class="wdtile' + (on ? ' on' : '') + (lock || (!own && state.stars < O.price) ? ' off' : '') + '" data-slot="' + sl[0] + '" data-o="' + k + '">' + mini(sl[0], k) + '<span class="nm">' + esc(O.name) + '</span><span class="pr">' + (on ? '✓ an' : own ? 'anziehen' : lock ? '🎄 nur zur Weihnachtszeit' : '⭐ ' + O.price + (xmasNewToday(k) ? ' · NEU' : '')) + '</span></button>';
       });
@@ -220,10 +220,9 @@ function outfitOwned(k) { return state.owned.indexOf(k) >= 0 }
     const slot = t.dataset.slot, k = t.dataset.o, O = OUTFITS[k];
     if (!k) { state.v4.outfit[slot] = ''; save(); render(); draw(); return }
     if (!outfitOwned(k)) {
-      if (O.shop) return;
       if (!xmas()) { toast('🎄 Das gibt es nur in der Weihnachtszeit.'); return }
       if (state.stars < O.price) { toast('Dafür fehlen noch ' + (O.price - state.stars) + ' ⭐ – spielt ein Minispiel!'); return }
-      state.stars -= O.price; state.owned.push(k); if (typeof noteSpend === 'function') noteSpend(O.price); log(kid() + ' hat „' + O.name + '“ für ' + state.name + ' gekauft.'); toast('Gekauft: ' + O.name + ' 🎉'); state.v4.outfit[slot] = k;
+      state.stars -= O.price; state.owned.push(k); log(kid() + ' hat „' + O.name + '“ für ' + state.name + ' gekauft.'); toast('Gekauft: ' + O.name + ' 🎉'); state.v4.outfit[slot] = k;
     } else state.v4.outfit[slot] = state.v4.outfit[slot] === k ? '' : k;
     save(); render(); draw();
   }
