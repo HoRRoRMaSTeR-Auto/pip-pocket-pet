@@ -292,6 +292,7 @@ textarea{max-width:none;font-size:12px}
  <button class="action pink" data-action="hug"><span class="emoji">🤗</span>Umarmen</button>
  <button class="action fun" id="funBtn"><span class="emoji">😂</span>Spaßecke</button>
  <button class="action games" id="gamesBtn"><span class="emoji">🎮</span>Minispiele</button>
+ <button class="action lucky" id="luckyBtn"><span class="emoji">🎁</span>Glücksrad und Boxen</button>
 </div></section>
 
 <section class="card" id="aboutCard"><h3 class="section-title">Über Pip</h3>
@@ -363,6 +364,7 @@ textarea{max-width:none;font-size:12px}
 <script src="progress.js"></script>
 <script src="xmas.js"></script>
 <script src="fun.js"></script>
+<script src="lucky.js"></script>
 <script>
 /* PIP V3 – Zustand, Regeln, Darstellung, Aktionen, Minispiele.
    SAVE_KEY bleibt absichtlich gleich, damit alte Spielstände (V1/V2) weiterlaufen. */
@@ -522,7 +524,7 @@ function initHatchForm(){$('hName').value=state.name==='Pip'?'':state.name;$('hK
 function applyGuide(){
  const sh=(el,on)=>{if(el)el.style.display=on?'':'none'};
  ['feed','pet','clean','sleep','play','hug','gift'].forEach(a=>sh(document.querySelector('[data-action='+a+']'),uiOn(a)));
- sh($('gamesBtn'),uiOn('games'));sh($('funBtn'),uiOn('fun'));$('gamesBtn').style.gridColumn=uiOn('fun')?'1 / -1':'';sh($('todayCard'),uiOn('today'));sh($('aboutCard'),uiOn('about'));sh($('editBtn'),uiOn('room'));
+ sh($('gamesBtn'),uiOn('games'));sh($('funBtn'),uiOn('fun'));sh($('luckyBtn'),uiOn('lucky'));$('gamesBtn').style.gridColumn=uiOn('fun')?'1 / -1':'';sh($('todayCard'),uiOn('today'));sh($('aboutCard'),uiOn('about'));sh($('editBtn'),uiOn('room'));
  ['room','goals','team'].forEach(t=>sh(document.querySelector('.tab[data-tab='+t+']'),uiOn(t)));
  const act=document.querySelector('.tab.active');
  if(act&&act.style.display==='none'){const d=document.querySelector('.tab[data-tab=diary]');if(d)d.click()}
@@ -552,7 +554,7 @@ function render(){
  else{$('growB').style.width='100%';$('growN').textContent='Legende 🌟'}
  $('growLabel').textContent='✨ '+stageName();
  $('diary').innerHTML=state.diary.map(e=>`<p>${esc(e.text)} <span class="notice">· ${new Date(e.at).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></p>`).join('');
- renderBat();renderRoomSummary();renderTeam();renderToday();renderGoals();
+ renderBat();luckyUI();renderRoomSummary();renderTeam();renderToday();renderGoals();
  setVal('xmasSel',state.v4.xmasMode||'auto');setVal('snowSel',state.v4.snow===false?'0':'1');setVal('rename',state.name);setVal('speciesSel',state.species);setVal('rn0',state.players[0].name);setVal('rn1',state.players[1].name);
  $('ageLabel').textContent=ageDays()+(ageDays()===1?' Tag':' Tage');$('stageLabel').textContent=stageName();
  save();
@@ -1044,7 +1046,7 @@ $('reset').addEventListener('click',()=>{
 });
 
 /* Start */
-funInit();xmasInit();initHatchForm();applyTime();checkGrowth();render();setTimeout(dayChecks,1500);idleT=setTimeout(idleTick,2500);
+funInit();luckyInit();xmasInit();initHatchForm();applyTime();checkGrowth();render();setTimeout(dayChecks,1500);idleT=setTimeout(idleTick,2500);
 setInterval(()=>{if(!$('overlay').classList.contains('show')){applyTime();render();dayChecks()}},60000);
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
 </script>

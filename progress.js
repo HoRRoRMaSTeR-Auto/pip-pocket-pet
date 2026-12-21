@@ -15,8 +15,8 @@ const GAME_DAY = { memory: 1, bugs: 1, math: 1, echo: 4 };
    Bei einem neuen Spiel ist am Anfang nur das Nötigste zu sehen. Jeden Spieltag kommt etwas dazu.
    Schalter: state.v4.guide ('on' | 'off', im Tab Setup). Alte Spielstände starten mit 'off' (alles sichtbar).
    Zum Anpassen: UI_DAY (Knöpfe, Karten, Tabs), GUIDE_GAME_DAY (Spiele), GUIDE_LEVEL_DAY (Stufen). */
-const UI_DAY = { feed: 1, pet: 1, clean: 1, sleep: 1, play: 2, hug: 2, today: 2, gift: 3, games: 3, about: 3, room: 4, goals: 6, team: 8, battery: 2, fun: 5 };
-const UI_NAME = { play: '⚽ Toben', hug: '🤗 Umarmen', today: '🎯 Tagesaufgaben', gift: '🎁 Geschenk', games: '🎮 Minispiele', about: '✨ Über Pip und Wachstum', room: '🏠 Zimmer gestalten', goals: '🏆 Ziele und Erfolge', team: '👥 Team', battery: '🔋 Akku-Anzeige', fun: '😂 Spaßecke (Witze, Rätsel, Zungenbrecher)' };
+const UI_DAY = { feed: 1, pet: 1, clean: 1, sleep: 1, play: 2, hug: 2, today: 2, gift: 3, games: 3, about: 3, room: 4, goals: 6, team: 8, battery: 2, fun: 5, lucky: 7 };
+const UI_NAME = { play: '⚽ Toben', hug: '🤗 Umarmen', today: '🎯 Tagesaufgaben', gift: '🎁 Geschenk', games: '🎮 Minispiele', about: '✨ Über Pip und Wachstum', room: '🏠 Zimmer gestalten', goals: '🏆 Ziele und Erfolge', team: '👥 Team', battery: '🔋 Akku-Anzeige', fun: '😂 Spaßecke (Witze, Rätsel, Zungenbrecher)', lucky: '🎁 Glücksrad und Überraschungsboxen' };
 const GUIDE_GAME_DAY = { memory: 3, bugs: 5, math: 7, echo: 9 };
 const GUIDE_LEVEL_DAY = [1, 8, 12];
 const guideOn = () => !!(state.v4 && state.v4.guide !== 'off');
